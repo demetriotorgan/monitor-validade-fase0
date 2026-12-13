@@ -6,7 +6,7 @@ export class ErroCadastroStore extends AppError {
   }
 };
 
-export function traduzirErroDuplicidadeStore(error: unknown): unknown {
+function traduzirErroDuplicidadeStore(error: unknown): unknown {
   if (!(error instanceof Error) || !('code' in error) || error.code !== 11000) {
     return error;
   }
@@ -22,4 +22,32 @@ export function traduzirErroDuplicidadeStore(error: unknown): unknown {
   }
 
   return error;
+};
+
+function traduzirErroValidacaoStore(error: unknown): unknown {
+  if (!(error instanceof Error) || error.name !== 'ValidationError') {
+    return error;
+  }
+
+  const erros = (error as { errors?: Record<string, { message?: string }> }).errors ?? {};
+  const mensagens = Object.values(erros)
+    .map((item) => item.message)
+    .filter((mensagem): mensagem is string => Boolean(mensagem));
+
+  return new ErroCadastroStore(
+    mensagens.length > 0 ? mensagens.join('; ') : 'Dados da loja inválidos',
+    400,
+    'STORE_VALIDACAO'
+  );
 }
+
+export function traduzirErroStore(error: unknown): unknown {
+  const erroValidacao = traduzirErroValidacaoStore(error);
+
+  if (erroValidacao !== error) {
+    return erroValidacao;
+  }
+
+  return traduzirErroDuplicidadeStore(error);
+};
+

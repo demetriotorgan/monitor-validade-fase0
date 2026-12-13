@@ -10,7 +10,7 @@ export class ErroCadastroCategory extends AppError {
   }
 }
 
-export function traduzirErroDuplicidadeCategory(error: unknown): unknown {
+function traduzirErroDuplicidadeCategory(error: unknown): unknown {
   if (!(error instanceof Error) || !('code' in error) || error.code !== 11000) {
     return error;
   }
@@ -26,4 +26,31 @@ export function traduzirErroDuplicidadeCategory(error: unknown): unknown {
   }
 
   return error;
+};
+
+function traduzirErroValidacaoCategory(error: unknown): unknown {
+  if (!(error instanceof Error) || error.name !== 'ValidationError') {
+    return error;
+  }
+
+  const erros = (error as { errors?: Record<string, { message?: string }> }).errors ?? {};
+  const mensagens = Object.values(erros)
+    .map((item) => item.message)
+    .filter((mensagem): mensagem is string => Boolean(mensagem));
+
+  return new ErroCadastroCategory(
+    mensagens.length > 0 ? mensagens.join('; ') : 'Dados da categoria inválidos',
+    400,
+    'CATEGORY_VALIDACAO'
+  );
+}
+
+export function traduzirErroCategory(error: unknown): unknown {
+  const erroValidacao = traduzirErroValidacaoCategory(error);
+
+  if (erroValidacao !== error) {
+    return erroValidacao;
+  }
+
+  return traduzirErroDuplicidadeCategory(error);
 }

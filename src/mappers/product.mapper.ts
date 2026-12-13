@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import type { ProductResponseDTO } from '../dtos/product.dto.js';
+import type { IProductDocument } from '../models/Product.js';
 import type { ICriarProduct } from '../types/product.types.js';
 import type { CriarProductInputValidado } from '../types/product.validator.type.js';
 
@@ -41,4 +43,39 @@ export function mapearParaCriarProduct(
   }
 
   return dadosProduct;
+}
+
+export function mapearParaProductResponseDTO(
+  product: IProductDocument
+): ProductResponseDTO {
+  const resposta: ProductResponseDTO = {
+    _id: product._id.toString(),
+    storeId: product.storeId.toString(),
+    categoriaId: product.categoriaId.toString(),
+    nome: product.nome,
+    unidadeControle: product.unidadeControle,
+    codigosFornecedor: product.codigosFornecedor ?? [],
+    ativo: product.ativo,
+    origemCadastro: product.origemCadastro,
+    criadoEm: product.criadoEm.toISOString(),
+    atualizadoEm: product.atualizadoEm.toISOString(),
+  };
+
+  if (product.codigoBarras !== undefined) {
+    resposta.codigoBarras = product.codigoBarras;
+  }
+
+  if (product.codigoBalancaPlu !== undefined) {
+    resposta.codigoBalancaPlu = product.codigoBalancaPlu;
+  }
+
+  if (product.vidaUtilTipicaDias !== undefined) {
+    resposta.vidaUtilTipicaDias = product.vidaUtilTipicaDias;
+  }
+
+  if (product.antecedenciaPadraoDias !== undefined) {
+    resposta.antecedenciaPadraoDias = product.antecedenciaPadraoDias;
+  }
+
+  return resposta;
 }

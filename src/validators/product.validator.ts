@@ -1,0 +1,182 @@
+import mongoose from 'mongoose';
+import { ErroCadastroProduct } from '../erros/product.erros.js';
+import {
+  inteiroPositivoOpcional,
+  TAMANHO_MAX_CODIGO_PRODUCT,
+  TAMANHO_MAX_NOME_PRODUCT,
+  TAMANHO_MAX_ORIGEM_CADASTRO,
+  TAMANHO_MAX_UNIDADE_CONTROLE,
+  textoOpcional,
+  validarCodigosFornecedor,
+} from '../utils/product.utils.js';
+import type {
+  CriarProductInputValidado,
+  ResultadoValidacao,
+} from '../types/product.validator.type.js';
+
+export function validarEntradaCriarProduct(
+  corpo: unknown
+): ResultadoValidacao<CriarProductInputValidado> {
+  try {
+    const dados = (corpo ?? {}) as Record<string, unknown>;
+    const {
+      storeId,
+      codigoBarras,
+      codigoBalancaPlu,
+      nome,
+      categoriaId,
+      unidadeControle,
+      codigosFornecedor,
+      vidaUtilTipicaDias,
+      antecedenciaPadraoDias,
+      ativo,
+      origemCadastro,
+    } = dados;
+
+    if (
+      typeof storeId !== 'string' ||
+      typeof categoriaId !== 'string' ||
+      typeof nome !== 'string' ||
+      typeof unidadeControle !== 'string'
+    ) {
+      throw new ErroCadastroProduct(
+        'Loja, categoria, nome e unidade de controle devem ser strings válidas',
+        400
+      );
+    }
+
+    if (!mongoose.isValidObjectId(storeId)) {
+      throw new ErroCadastroProduct('Loja inválida', 400);
+    }
+
+    if (!mongoose.isValidObjectId(categoriaId)) {
+      throw new ErroCadastroProduct('Categoria inválida', 400);
+    }
+
+    if (ativo !== undefined && typeof ativo !== 'boolean') {
+      throw new ErroCadastroProduct('Ativo deve ser um booleano válido', 400);
+    }
+
+    const nomeLimpo = nome.trim();
+    const unidadeControleLimpa = unidadeControle.trim().toLowerCase();
+    const codigoBarrasLimpo = textoOpcional(codigoBarras, 'Código de barras');
+    const codigoBalancaPluLimpo = textoOpcional(
+      codigoBalancaPlu,
+      'Código de balança PLU'
+    );
+    const origemCadastroLimpa = textoOpcional(
+      origemCadastro,
+      'Origem do cadastro'
+    )?.toLowerCase();
+    const vidaUtilTipica = inteiroPositivoOpcional(
+      vidaUtilTipicaDias,
+      'Vida útil típica'
+    );
+    const antecedenciaPadrao = inteiroPositivoOpcional(
+      antecedenciaPadraoDias,
+      'Antecedência padrão'
+    );
+    const codigosFornecedorValidados = validarCodigosFornecedor(codigosFornecedor);
+
+    if (!nomeLimpo || !unidadeControleLimpa) {
+      throw new ErroCadastroProduct(
+        'Nome e unidade de controle são obrigatórios',
+        400
+      );
+    }
+
+    if (!codigoBarrasLimpo && !codigoBalancaPluLimpo) {
+      throw new ErroCadastroProduct(
+        'O produto deve ter código de barras ou código de balança PLU',
+        400
+      );
+    }
+
+    if (nomeLimpo.length > TAMANHO_MAX_NOME_PRODUCT) {
+      throw new ErroCadastroProduct(
+        `O nome do produto deve ter no máximo ${TAMANHO_MAX_NOME_PRODUCT} caracteres`,
+        400
+      );
+    }
+
+    if (
+      codigoBarrasLimpo &&
+      codigoBarrasLimpo.length > TAMANHO_MAX_CODIGO_PRODUCT
+    ) {
+      throw new ErroCadastroProduct(
+        `O código de barras deve ter no máximo ${TAMANHO_MAX_CODIGO_PRODUCT} caracteres`,
+        400
+      );
+    }
+
+    if (
+      codigoBalancaPluLimpo &&
+      codigoBalancaPluLimpo.length > TAMANHO_MAX_CODIGO_PRODUCT
+    ) {
+      throw new ErroCadastroProduct(
+        `O código de balança PLU deve ter no máximo ${TAMANHO_MAX_CODIGO_PRODUCT} caracteres`,
+        400
+      );
+    }
+
+    if (unidadeControleLimpa.length > TAMANHO_MAX_UNIDADE_CONTROLE) {
+      throw new ErroCadastroProduct(
+        `A unidade de controle deve ter no máximo ${TAMANHO_MAX_UNIDADE_CONTROLE} caracteres`,
+        400
+      );
+    }
+
+    if (
+      origemCadastroLimpa &&
+      origemCadastroLimpa.length > TAMANHO_MAX_ORIGEM_CADASTRO
+    ) {
+      throw new ErroCadastroProduct(
+        `A origem do cadastro deve ter no máximo ${TAMANHO_MAX_ORIGEM_CADASTRO} caracteres`,
+        400
+      );
+    }
+
+    const dadosValidados: CriarProductInputValidado = {
+      storeId,
+      categoriaId,
+      nome: nomeLimpo,
+      unidadeControle: unidadeControleLimpa,
+    };
+
+    if (codigoBarrasLimpo) {
+      dadosValidados.codigoBarras = codigoBarrasLimpo;
+    }
+
+    if (codigoBalancaPluLimpo) {
+      dadosValidados.codigoBalancaPlu = codigoBalancaPluLimpo;
+    }
+
+    if (codigosFornecedorValidados !== undefined) {
+      dadosValidados.codigosFornecedor = codigosFornecedorValidados;
+    }
+
+    if (vidaUtilTipica !== undefined) {
+      dadosValidados.vidaUtilTipicaDias = vidaUtilTipica;
+    }
+
+    if (antecedenciaPadrao !== undefined) {
+      dadosValidados.antecedenciaPadraoDias = antecedenciaPadrao;
+    }
+
+    if (ativo !== undefined) {
+      dadosValidados.ativo = ativo;
+    }
+
+    if (origemCadastroLimpa) {
+      dadosValidados.origemCadastro = origemCadastroLimpa;
+    }
+
+    return { sucesso: true, dados: dadosValidados };
+  } catch (error) {
+    if (error instanceof ErroCadastroProduct) {
+      return { sucesso: false, erro: error };
+    }
+
+    throw error;
+  }
+}

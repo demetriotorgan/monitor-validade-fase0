@@ -1,8 +1,8 @@
-import { ErroCadastroProduct } from '../../erros/product.erros.js'; 
-import { CategoryModel } from '../../models/Category.js'; 
-import { ProductModel } from '../../models/Product.js'; 
-import { StoreModel } from '../../models/Store.js'; 
-import type { CriarProductInputValidado } from '../../types/product.validator.type.js'; 
+import { ErroCadastroProduct } from '../../erros/product.erros.js';
+import { CategoryModel } from '../../models/Category.js';
+import { ProductModel } from '../../models/Product.js';
+import { StoreModel } from '../../models/Store.js';
+import type { CriarProductInputValidado } from '../../types/product.validator.type.js';
 import { mapearParaCriarProduct } from '../../mappers/product.mapper.js';
 
 export async function criarProduct(dados: CriarProductInputValidado) {
@@ -11,13 +11,14 @@ export async function criarProduct(dados: CriarProductInputValidado) {
     .lean();
 
   if (!loja) {
-    throw new ErroCadastroProduct('Loja não encontrada', 404);
+    throw new ErroCadastroProduct('Loja não encontrada', 404, 'STORE_NAO_ENCONTRADA');
   }
 
   if (!loja.ativo) {
     throw new ErroCadastroProduct(
       'Loja inativa não pode receber produtos',
-      409
+      409,
+      'STORE_INATIVA'
     );
   }
 
@@ -26,20 +27,26 @@ export async function criarProduct(dados: CriarProductInputValidado) {
     .lean();
 
   if (!categoria) {
-    throw new ErroCadastroProduct('Categoria não encontrada', 404);
+    throw new ErroCadastroProduct(
+      'Categoria não encontrada',
+      404,
+      'CATEGORY_NAO_ENCONTRADA'
+    );
   }
 
   if (categoria.storeId.toString() !== dados.storeId) {
     throw new ErroCadastroProduct(
       'A categoria não pertence à loja informada',
-      409
+      409,
+      'CATEGORY_OUTRA_LOJA'
     );
   }
 
   if (!categoria.ativo) {
     throw new ErroCadastroProduct(
       'Categoria inativa não pode receber produtos',
-      409
+      409,
+      'CATEGORY_INATIVA'
     );
   }
 

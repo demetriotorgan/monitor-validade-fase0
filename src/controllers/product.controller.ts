@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { traduzirErroProduct } from '../erros/product.erros.js';
+import { mapearParaProductResponseDTO } from '../mappers/product.mapper.js';
 import { validarEntradaCriarProduct } from '../validators/product.validator.js';
 import { criarProduct } from '../services/product/criarProduct.js';
 
@@ -22,7 +23,7 @@ export async function salvarProduct(
     res.status(201).json({
       sucesso: true,
       mensagem: 'Produto criado com sucesso',
-      dados: novoProduct,
+      dados: mapearParaProductResponseDTO(novoProduct),
     });
   } catch (error) {
     next(traduzirErroProduct(error));

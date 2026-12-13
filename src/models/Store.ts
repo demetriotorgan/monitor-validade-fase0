@@ -1,12 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { IStore } from '../types/store.types.js';
 
-export interface IStore {
-  nome: string;
-  slug: string;
-  ativo: boolean;
-  criadoEm: Date;
-  atualizadoEm: Date;
-}
 
 export interface IStoreDocument extends IStore, Document {}
 

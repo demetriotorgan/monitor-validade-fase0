@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { ProdutoModel } from "../models/Produto.js";
 import { isValidObjectId, Types } from "mongoose";
 import { AlterarProdutoBody, CriarProdutoBody } from "../types/produto.types.js";
-import { ErroCadastroProduto, ErroEdicao } from "../erros/app-error.js";
+import { ErroCadastroProduto, ErroEdicao } from '../erros/produtos.erros.js';
 import { ValidadeModel } from "../models/Validade.js";
 import { escapeRegex, normalizarCodigoBarras } from "../utils/produto.utils.js";
 

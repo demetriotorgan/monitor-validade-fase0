@@ -2,7 +2,7 @@
 // Traduz DecisaoLifecycle negada -> ErroEdicao do controller atual
 // Não muda regra, só traduz código -> status HTTP + mensagem
 
-import { ErroEdicao } from "../../erros/app-error.js"; 
+import { ErroEdicao } from "../../erros/produtos.erros.js"; 
 
 const MAPA_STATUS: Record<string, number> = {
   ERRO_DE_DIAS: 400,

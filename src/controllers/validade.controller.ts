@@ -3,7 +3,7 @@ import { ValidadeModel } from '../models/Validade.js';
 import { IValidade } from '../types/validade.types.js';
 import mongoose, { isValidObjectId } from 'mongoose';
 
-import { AppError, ErroEdicao } from '../erros/app-error.js';
+import { ErroEdicao } from '../erros/produtos.erros.js'
 import { ProdutoModel } from '../models/Produto.js';
 import { podeCriar } from '../validade-lifecycle/orquestrador/camada1-criacao.js';
 import { decisaoParaErro } from '../validade-lifecycle/adaptador/mapa-erro.js';
@@ -12,6 +12,7 @@ import { podeCorrigir } from '../validade-lifecycle/orquestrador/camada2-correca
 import { podeDeletar } from '../validade-lifecycle/orquestrador/camada2-deletar.js';
 import { EntradaCorrecao } from '../types/lifecycle.type.js';
 import { formatarValidadeComStatus } from '../utils/validade.utils.js';
+import { AppError } from '../erros/app-error.js';
 
 
   export async function salvarValidade(req: Request, res: Response, next: NextFunction): Promise<void> {

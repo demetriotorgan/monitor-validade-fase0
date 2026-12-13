@@ -53,7 +53,7 @@ export function validarEntradaCriarProduct(
       throw new ErroCadastroProduct('Categoria inválida', 400);
     }
 
-    if (ativo !== undefined && typeof ativo !== 'boolean') {
+    if (ativo !== undefined && ativo !== null && typeof ativo !== 'boolean') {
       throw new ErroCadastroProduct('Ativo deve ser um booleano válido', 400);
     }
 
@@ -163,7 +163,7 @@ export function validarEntradaCriarProduct(
       dadosValidados.antecedenciaPadraoDias = antecedenciaPadrao;
     }
 
-    if (ativo !== undefined) {
+    if (ativo !== undefined && ativo !== null) {
       dadosValidados.ativo = ativo;
     }
 

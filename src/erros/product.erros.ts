@@ -10,6 +10,23 @@ export class ErroCadastroProduct extends AppError {
   }
 }
 
+function traduzirErroValidacaoProduct(error: unknown): unknown {
+  if (!(error instanceof Error) || error.name !== 'ValidationError') {
+    return error;
+  }
+
+  const erros = (error as { errors?: Record<string, { message?: string }> }).errors ?? {};
+  const mensagens = Object.values(erros)
+    .map((item) => item.message)
+    .filter((mensagem): mensagem is string => Boolean(mensagem));
+
+  return new ErroCadastroProduct(
+    mensagens.length > 0 ? mensagens.join('; ') : 'Dados do produto inválidos',
+    400,
+    'PRODUCT_VALIDACAO'
+  );
+}
+
 export function traduzirErroDuplicidadeProduct(error: unknown): unknown {
   if (!(error instanceof Error) || !('code' in error) || error.code !== 11000) {
     return error;
@@ -34,4 +51,14 @@ export function traduzirErroDuplicidadeProduct(error: unknown): unknown {
   }
 
   return error;
+}
+
+export function traduzirErroProduct(error: unknown): unknown {
+  const erroValidacao = traduzirErroValidacaoProduct(error);
+
+  if (erroValidacao !== error) {
+    return erroValidacao;
+  }
+
+  return traduzirErroDuplicidadeProduct(error);
 }

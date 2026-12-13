@@ -1,9 +1,13 @@
 import type { NextFunction, Request, Response } from 'express';
-import { traduzirErroDuplicidadeProduct } from '../erros/product.erros.js';
-import { validarEntradaCriarProduct } from '../validators/product.validator.js'; 
+import { traduzirErroProduct } from '../erros/product.erros.js';
+import { validarEntradaCriarProduct } from '../validators/product.validator.js';
 import { criarProduct } from '../validade-lifecycle/orquestrador/camada1-criarProduct.js';
 
-export async function salvarProduct(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function salvarProduct(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   try {
     const resultadoValidacao = validarEntradaCriarProduct(req.body ?? {});
 
@@ -21,6 +25,6 @@ export async function salvarProduct(req: Request, res: Response, next: NextFunct
       dados: novoProduct,
     });
   } catch (error) {
-    next(traduzirErroDuplicidadeProduct(error));
+    next(traduzirErroProduct(error));
   }
 }

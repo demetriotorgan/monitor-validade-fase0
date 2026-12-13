@@ -8,6 +8,7 @@ import produtoRoutes from './routers/produto.routes.js'
 import workerRoutes from './routers/worker.routes.js'
 import storeRoutes from './routers/store.routes.js';
 import categoryRoutes from './routers/category.routes.js';
+import productRoutes from './routers/product.routes.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
 
 
@@ -31,7 +32,7 @@ const startServer = async () => {
         })
     });
 
-    app.use('/api', validadeRoutes, produtoRoutes,workerRoutes,storeRoutes,categoryRoutes);
+    app.use('/api', validadeRoutes, produtoRoutes,workerRoutes,storeRoutes,categoryRoutes,productRoutes);
     
     // Middleware de erro
     app.use(errorMiddleware);

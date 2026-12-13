@@ -41,20 +41,21 @@ export function validarEntradaCriarProduct(
     ) {
       throw new ErroCadastroProduct(
         'Loja, categoria, nome e unidade de controle devem ser strings válidas',
-        400
+        400,
+        'PRODUCT_CAMPOS_OBRIGATORIOS_INVALIDOS'
       );
     }
 
     if (!mongoose.isValidObjectId(storeId)) {
-      throw new ErroCadastroProduct('Loja inválida', 400);
+      throw new ErroCadastroProduct('Loja inválida', 400, 'PRODUCT_STORE_INVALIDA');
     }
 
     if (!mongoose.isValidObjectId(categoriaId)) {
-      throw new ErroCadastroProduct('Categoria inválida', 400);
+      throw new ErroCadastroProduct('Categoria inválida', 400, 'PRODUCT_CATEGORY_INVALIDA');
     }
 
     if (ativo !== undefined && ativo !== null && typeof ativo !== 'boolean') {
-      throw new ErroCadastroProduct('Ativo deve ser um booleano válido', 400);
+      throw new ErroCadastroProduct('Ativo deve ser um booleano válido', 400, 'PRODUCT_ATIVO_INVALIDO');
     }
 
     const nomeLimpo = nome.trim();
@@ -81,21 +82,24 @@ export function validarEntradaCriarProduct(
     if (!nomeLimpo || !unidadeControleLimpa) {
       throw new ErroCadastroProduct(
         'Nome e unidade de controle são obrigatórios',
-        400
+        400,
+        'PRODUCT_NOME_UNIDADE_OBRIGATORIOS'
       );
     }
 
     if (!codigoBarrasLimpo && !codigoBalancaPluLimpo) {
       throw new ErroCadastroProduct(
         'O produto deve ter código de barras ou código de balança PLU',
-        400
+        400,
+        'PRODUCT_IDENTIDADE_OBRIGATORIA'
       );
     }
 
     if (nomeLimpo.length > TAMANHO_MAX_NOME_PRODUCT) {
       throw new ErroCadastroProduct(
         `O nome do produto deve ter no máximo ${TAMANHO_MAX_NOME_PRODUCT} caracteres`,
-        400
+        400,
+        'PRODUCT_NOME_MUITO_LONGO'
       );
     }
 
@@ -105,7 +109,8 @@ export function validarEntradaCriarProduct(
     ) {
       throw new ErroCadastroProduct(
         `O código de barras deve ter no máximo ${TAMANHO_MAX_CODIGO_PRODUCT} caracteres`,
-        400
+        400,
+        'PRODUCT_CODIGO_BARRAS_MUITO_LONGO'
       );
     }
 
@@ -115,14 +120,16 @@ export function validarEntradaCriarProduct(
     ) {
       throw new ErroCadastroProduct(
         `O código de balança PLU deve ter no máximo ${TAMANHO_MAX_CODIGO_PRODUCT} caracteres`,
-        400
+        400,
+        'PRODUCT_CODIGO_BALANCA_PLU_MUITO_LONGO'
       );
     }
 
     if (unidadeControleLimpa.length > TAMANHO_MAX_UNIDADE_CONTROLE) {
       throw new ErroCadastroProduct(
         `A unidade de controle deve ter no máximo ${TAMANHO_MAX_UNIDADE_CONTROLE} caracteres`,
-        400
+        400,
+        'PRODUCT_UNIDADE_CONTROLE_MUITO_LONGA'
       );
     }
 
@@ -132,7 +139,8 @@ export function validarEntradaCriarProduct(
     ) {
       throw new ErroCadastroProduct(
         `A origem do cadastro deve ter no máximo ${TAMANHO_MAX_ORIGEM_CADASTRO} caracteres`,
-        400
+        400,
+        'PRODUCT_ORIGEM_CADASTRO_MUITO_LONGA'
       );
     }
 

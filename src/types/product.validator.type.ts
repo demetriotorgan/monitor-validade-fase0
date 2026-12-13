@@ -1,5 +1,4 @@
-import mongoose from "mongoose";
-import { ICodigoFornecedor } from "./product.types.js";
+import type { ICodigoFornecedor } from "./product.types.js";
 import { ErroCadastroProduct } from "../erros/product.erros.js";
 
 export interface CriarProductInputValidado {

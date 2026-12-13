@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { traduzirErroProduct } from '../erros/product.erros.js';
 import { validarEntradaCriarProduct } from '../validators/product.validator.js';
-import { criarProduct } from '../validade-lifecycle/orquestrador/camada1-criarProduct.js';
+import { criarProduct } from '../services/product/criarProduct.js';
 
 export async function salvarProduct(
   req: Request,

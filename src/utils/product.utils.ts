@@ -1,5 +1,5 @@
 import { ErroCadastroProduct } from "../erros/product.erros.js";
-import { ICodigoFornecedor } from "../types/product.types.js";
+import type { ICodigoFornecedor } from "../types/product.types.js";
 
 export const TAMANHO_MAX_NOME_PRODUCT = 255;
 export const TAMANHO_MAX_CODIGO_PRODUCT = 64;

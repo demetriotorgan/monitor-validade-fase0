@@ -6,6 +6,8 @@ import { criarProduct } from '../services/product/criarProduct.js';
 import { listarProductPorLoja } from '../services/product/listarProductPorLoja.js';
 import { atualizarProduct as atualizarProductService } from '../services/product/atualizarProduct.js';
 import { inativarProduct as inativarProductService } from '../services/product/inativarProduct.js';
+import { validarEntradaImportarProducts } from '../validators/importacao-product.validator.js';
+import { importarProducts as importarProductsService } from '../services/product/importarProducts.js';
 
 export async function salvarProduct(
   req: Request,
@@ -97,6 +99,27 @@ export async function inativarProduct(req: Request, res: Response, next: NextFun
       sucesso: true,
       mensagem: 'Produto inativado com sucesso',
       dados: mapearParaProductResponseDTO(produtoInativado),
+    });
+  } catch (error) {
+    next(traduzirErroProduct(error));
+  }
+};
+
+//----------Import Controller
+export async function importarProducts(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const resultadoValidacao = validarEntradaImportarProducts(req.body ?? {});
+
+    if (!resultadoValidacao.sucesso) {
+      throw resultadoValidacao.erro;
+    }
+
+    const relatorio = await importarProductsService(resultadoValidacao.dados);
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: 'Importação concluída',
+      dados: relatorio,
     });
   } catch (error) {
     next(traduzirErroProduct(error));

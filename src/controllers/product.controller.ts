@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { traduzirErroProduct } from '../erros/product.erros.js';
+import { ErroCadastroProduct, traduzirErroProduct } from '../erros/product.erros.js';
 import { mapearParaProductListItemDTO, mapearParaProductResponseDTO } from '../mappers/product.mapper.js';
 import { validarEntradaAtualizarProduct, validarEntradaCriarProduct, validarEntradaListarProduct } from '../validators/product.validator.js';
 import { criarProduct } from '../services/product/criarProduct.js';
@@ -8,12 +8,9 @@ import { atualizarProduct as atualizarProductService } from '../services/product
 import { inativarProduct as inativarProductService } from '../services/product/inativarProduct.js';
 import { validarEntradaImportarProducts } from '../validators/importacao-product.validator.js';
 import { importarProducts as importarProductsService } from '../services/product/importarProducts.js';
+import { lerPlanilhaProducts } from '../services/product/lerPlanilhaProducts.js';
 
-export async function salvarProduct(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
+export async function salvarProduct(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const resultadoValidacao = validarEntradaCriarProduct(req.body ?? {});
 
@@ -119,6 +116,40 @@ export async function importarProducts(req: Request, res: Response, next: NextFu
     res.status(200).json({
       sucesso: true,
       mensagem: 'Importação concluída',
+      dados: relatorio,
+    });
+  } catch (error) {
+    next(traduzirErroProduct(error));
+  }
+};
+
+//---------Ler Planilha Excel-
+export async function importarProductsExcel(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!req.file) {
+      throw new ErroCadastroProduct(
+        'Arquivo Excel é obrigatório',
+        400,
+        'IMPORTACAO_ARQUIVO_OBRIGATORIO'
+      );
+    }
+
+    const linhas = lerPlanilhaProducts(req.file.buffer);
+
+    const resultadoValidacao = validarEntradaImportarProducts({
+      storeId: req.body?.storeId,
+      linhas,
+    });
+
+    if (!resultadoValidacao.sucesso) {
+      throw resultadoValidacao.erro;
+    }
+
+    const relatorio = await importarProductsService(resultadoValidacao.dados);
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: 'Importação Excel concluída',
       dados: relatorio,
     });
   } catch (error) {

@@ -1,9 +1,16 @@
 import express from 'express';
-import { importarProducts, listarProduct, salvarProduct } from '../controllers/product.controller.js';
+import { importarProducts, importarProductsExcel, listarProduct, salvarProduct } from '../controllers/product.controller.js';
+import multer from 'multer';
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 const router = express.Router();
 
 router.post('/salvarProduct', salvarProduct);
 router.get('/listarProducts', listarProduct);
 router.post('/importarProducts', importarProducts);
+router.post('/importarProductsExcel',upload.single('arquivo'), importarProductsExcel);
 export default router;

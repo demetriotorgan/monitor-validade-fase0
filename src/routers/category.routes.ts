@@ -9,4 +9,5 @@ router.get('/listarCategorys', listarCategory);
 router.patch('/atualizarProduct/:id', atualizarProduct);
 router.patch('/inativarProduct/:id', inativarProduct);
 
+
 export default router;

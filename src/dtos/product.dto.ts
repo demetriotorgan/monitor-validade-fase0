@@ -56,6 +56,8 @@ export interface ProductListItemDTO {
   _id: string;
   storeId: string;
   categoriaId: string;
+  categoriaNome: string;
+  categoriaSlug: string;
   codigoBarras?: string;
   codigoBalancaPlu?: string;
   nome: string;

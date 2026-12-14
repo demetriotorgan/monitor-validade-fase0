@@ -1,4 +1,5 @@
 import type { Types } from 'mongoose';
+import { IProductDocument } from '../models/Product.js';
 
 export interface ICodigoFornecedor {
   fornecedor: string;
@@ -37,4 +38,12 @@ export interface ICriarProduct {
   origemCadastro?: string;
   criadoPor?: Types.ObjectId | string;
   atualizadoPor?: Types.ObjectId | string;
-}
+};
+
+export type ProductComCategoriaResolvida = Omit<IProductDocument, 'categoriaId'> & {
+  categoriaId: {
+    _id: { toString(): string };
+    nome: string;
+    slug: string;
+  };
+};

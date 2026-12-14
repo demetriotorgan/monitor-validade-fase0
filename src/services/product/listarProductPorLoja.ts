@@ -2,6 +2,7 @@ import type { ListarProductInputValidado } from '../../dtos/product.dto.js';
 import { ErroCadastroProduct } from '../../erros/product.erros.js';
 import { ProductModel } from '../../models/Product.js';
 import { StoreModel } from '../../models/Store.js';
+import { ProductComCategoriaResolvida } from '../../types/product.types.js';
 
 function escaparRegex(texto: string): string {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -9,7 +10,7 @@ function escaparRegex(texto: string): string {
 
 export async function listarProductPorLoja(
   dados: ListarProductInputValidado
-) {
+): Promise<ProductComCategoriaResolvida[]> {
   const loja = await StoreModel.findById(dados.storeId)
     .select('_id ativo')
     .lean();
@@ -46,5 +47,7 @@ export async function listarProductPorLoja(
     };
   }
 
-  return ProductModel.find(filtro).sort({ nome: 1 });
-}
+  return ProductModel.find(filtro)
+    .populate('categoriaId', 'nome slug')
+    .sort({ nome: 1 }) as unknown as Promise<ProductComCategoriaResolvida[]>;
+};

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import type { ProductListItemDTO, ProductResponseDTO } from '../dtos/product.dto.js';
 import type { IProductDocument } from '../models/Product.js';
-import type { ICriarProduct } from '../types/product.types.js';
+import type { ICriarProduct, ProductComCategoriaResolvida } from '../types/product.types.js';
 import type { CriarProductInputValidado } from '../types/product.validator.type.js';
 
 export function mapearParaCriarProduct(
@@ -82,12 +82,14 @@ export function mapearParaProductResponseDTO(
 
 //--------Listar Product
 export function mapearParaProductListItemDTO(
-  product: IProductDocument
+  product: ProductComCategoriaResolvida
 ): ProductListItemDTO {
   const item: ProductListItemDTO = {
     _id: product._id.toString(),
     storeId: product.storeId.toString(),
-    categoriaId: product.categoriaId.toString(),
+    categoriaId: product.categoriaId._id.toString(),
+    categoriaNome: product.categoriaId.nome,
+    categoriaSlug: product.categoriaId.slug,
     nome: product.nome,
     unidadeControle: product.unidadeControle,
     codigosFornecedor: product.codigosFornecedor ?? [],

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import type { ProductResponseDTO } from '../dtos/product.dto.js';
+import type { ProductListItemDTO, ProductResponseDTO } from '../dtos/product.dto.js';
 import type { IProductDocument } from '../models/Product.js';
 import type { ICriarProduct } from '../types/product.types.js';
 import type { CriarProductInputValidado } from '../types/product.validator.type.js';
@@ -78,4 +78,38 @@ export function mapearParaProductResponseDTO(
   }
 
   return resposta;
+};
+
+//--------Listar Product
+export function mapearParaProductListItemDTO(
+  product: IProductDocument
+): ProductListItemDTO {
+  const item: ProductListItemDTO = {
+    _id: product._id.toString(),
+    storeId: product.storeId.toString(),
+    categoriaId: product.categoriaId.toString(),
+    nome: product.nome,
+    unidadeControle: product.unidadeControle,
+    codigosFornecedor: product.codigosFornecedor ?? [],
+    ativo: product.ativo,
+    origemCadastro: product.origemCadastro,
+  };
+
+  if (product.codigoBarras !== undefined) {
+    item.codigoBarras = product.codigoBarras;
+  }
+
+  if (product.codigoBalancaPlu !== undefined) {
+    item.codigoBalancaPlu = product.codigoBalancaPlu;
+  }
+
+  if (product.vidaUtilTipicaDias !== undefined) {
+    item.vidaUtilTipicaDias = product.vidaUtilTipicaDias;
+  }
+
+  if (product.antecedenciaPadraoDias !== undefined) {
+    item.antecedenciaPadraoDias = product.antecedenciaPadraoDias;
+  }
+
+  return item;
 }

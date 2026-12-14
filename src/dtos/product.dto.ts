@@ -1,5 +1,7 @@
+import { ErroCadastroProduct } from '../erros/product.erros.js';
 import type { ICodigoFornecedor } from '../types/product.types.js';
 
+//------DTO Salvar Products
 export interface SalvarProductRequestDTO {
   storeId?: unknown;
   categoriaId?: unknown;
@@ -30,3 +32,45 @@ export interface ProductResponseDTO {
   criadoEm: string;
   atualizadoEm: string;
 }
+
+//------DTO Listar Products
+export interface ListarProductQueryDTO {
+  storeId?: unknown;
+  busca?: unknown;
+  codigoBarras?: unknown;
+  codigoBalancaPlu?: unknown;
+  categoriaId?: unknown;
+  ativo?: unknown;
+}
+
+export interface ListarProductInputValidado {
+  storeId: string;
+  busca?: string;
+  codigoBarras?: string;
+  codigoBalancaPlu?: string;
+  categoriaId?: string;
+  ativo?: boolean;
+}
+
+export interface ProductListItemDTO {
+  _id: string;
+  storeId: string;
+  categoriaId: string;
+  codigoBarras?: string;
+  codigoBalancaPlu?: string;
+  nome: string;
+  unidadeControle: string;
+  codigosFornecedor: ICodigoFornecedor[];
+  vidaUtilTipicaDias?: number;
+  antecedenciaPadraoDias?: number;
+  ativo: boolean;
+  origemCadastro: string;
+}
+
+export interface ListarProductResponseDTO {
+  dados: ProductListItemDTO[];
+};
+
+export type ResultadoValidacaoProduct<T> =
+  | { sucesso: true; dados: T }
+  | { sucesso: false; erro: ErroCadastroProduct };

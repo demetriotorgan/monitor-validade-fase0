@@ -9,6 +9,9 @@ import { inativarProduct as inativarProductService } from '../services/product/i
 import { validarEntradaImportarProducts } from '../validators/importacao-product.validator.js';
 import { importarProducts as importarProductsService } from '../services/product/importarProducts.js';
 import { lerPlanilhaProducts } from '../services/product/lerPlanilhaProducts.js';
+import { iniciarImportacaoProducts } from '../services/product/importarProductsAssincrono.js';
+import { ImportacaoProductModel } from '../models/ImportacaoProduct.js';
+import { mapearParaImportacaoProductRelatorioDTO, mapearParaImportacaoProductStatusDTO } from '../mappers/importacao-product.mapper.js';
 
 export async function salvarProduct(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -124,7 +127,11 @@ export async function importarProducts(req: Request, res: Response, next: NextFu
 };
 
 //---------Ler Planilha Excel-
-export async function importarProductsExcel(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function importarProductsExcel(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   try {
     if (!req.file) {
       throw new ErroCadastroProduct(
@@ -145,12 +152,62 @@ export async function importarProductsExcel(req: Request, res: Response, next: N
       throw resultadoValidacao.erro;
     }
 
-    const relatorio = await importarProductsService(resultadoValidacao.dados);
+    const importacao = await iniciarImportacaoProducts(resultadoValidacao.dados);
+
+    res.status(202).json({
+      sucesso: true,
+      mensagem: 'Importação iniciada',
+      dados: {
+        importacaoId: importacao._id.toString(),
+        status: importacao.status,
+        totalLinhas: importacao.totalLinhas,
+      },
+    });
+  } catch (error) {
+    next(traduzirErroProduct(error));
+  }
+};
+
+export async function consultarStatusImportacaoProduct(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const importacao = await ImportacaoProductModel.findById(req.params.id);
+
+    if (!importacao) {
+      throw new ErroCadastroProduct(
+        'Importação não encontrada',
+        404,
+        'IMPORTACAO_NAO_ENCONTRADA'
+      );
+    }
 
     res.status(200).json({
       sucesso: true,
-      mensagem: 'Importação Excel concluída',
-      dados: relatorio,
+      dados: mapearParaImportacaoProductStatusDTO(importacao),
+    });
+  } catch (error) {
+    next(traduzirErroProduct(error));
+  }
+}
+
+export async function consultarRelatorioImportacaoProduct(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const importacao = await ImportacaoProductModel.findById(req.params.id);
+
+    if (!importacao) {
+      throw new ErroCadastroProduct(
+        'Importação não encontrada',
+        404,
+        'IMPORTACAO_NAO_ENCONTRADA'
+      );
+    }
+
+    res.status(200).json({
+      sucesso: true,
+      dados: mapearParaImportacaoProductRelatorioDTO(importacao),
     });
   } catch (error) {
     next(traduzirErroProduct(error));

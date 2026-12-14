@@ -55,3 +55,30 @@ export interface ImportarProductsResponseDTO {
   rejeitados: number;
   linhas: LinhaImportacaoResultadoDTO[];
 }
+
+//--------Importação polling
+export interface ImportacaoProductCriadaDTO {
+  importacaoId: string;
+  status: string;
+  totalLinhas: number;
+}
+
+export interface ImportacaoProductStatusDTO {
+  importacaoId: string;
+  storeId: string;
+  status: string;
+  totalLinhas: number;
+  linhaAtual: number;
+  criados: number;
+  jaExistentes: number;
+  rejeitados: number;
+  percentual: number;
+  erro?: string;
+  criadoEm: string;
+  atualizadoEm: string;
+}
+
+export interface ImportacaoProductRelatorioDTO
+  extends ImportacaoProductStatusDTO {
+  linhas: LinhaImportacaoResultadoDTO[];
+}

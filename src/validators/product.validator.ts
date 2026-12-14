@@ -13,7 +13,7 @@ import type {
   CriarProductInputValidado,
   ResultadoValidacao,
 } from '../types/product.validator.type.js';
-import { ListarProductInputValidado, ListarProductQueryDTO, ResultadoValidacaoProduct } from '../dtos/product.dto.js';
+import { AtualizarProductInputValidado, AtualizarProductRequestDTO, ListarProductInputValidado, ListarProductQueryDTO, ResultadoValidacaoProduct } from '../dtos/product.dto.js';
 
 export function validarEntradaCriarProduct(
   corpo: unknown
@@ -285,3 +285,171 @@ export function validarEntradaListarProduct(
     throw error;
   }
 };
+
+
+//---------Validação de edição------
+export function validarEntradaAtualizarProduct(
+  id: unknown,
+  corpo: AtualizarProductRequestDTO
+): ResultadoValidacaoProduct<AtualizarProductInputValidado> {
+  try {
+    if (typeof id !== 'string' || !mongoose.isValidObjectId(id)) {
+      throw new ErroCadastroProduct(
+        'Produto inválido',
+        400,
+        'PRODUCT_ID_INVALIDO'
+      );
+    }
+
+    const {
+      storeId,
+      categoriaId,
+      codigoBarras,
+      codigoBalancaPlu,
+      nome,
+      unidadeControle,
+      codigosFornecedor,
+      vidaUtilTipicaDias,
+      antecedenciaPadraoDias,
+      ativo,
+    } = corpo;
+
+    if (typeof storeId !== 'string' || !storeId.trim()) {
+      throw new ErroCadastroProduct(
+        'Loja é obrigatória para atualizar produto',
+        400,
+        'PRODUCT_STORE_OBRIGATORIA'
+      );
+    }
+
+    const storeIdLimpo = storeId.trim();
+
+    if (!mongoose.isValidObjectId(storeIdLimpo)) {
+      throw new ErroCadastroProduct(
+        'Loja inválida',
+        400,
+        'PRODUCT_STORE_INVALIDA'
+      );
+    }
+
+    const dados: AtualizarProductInputValidado = {
+      id,
+      storeId: storeIdLimpo,
+    };
+
+    if (categoriaId !== undefined) {
+      if (typeof categoriaId !== 'string' || !mongoose.isValidObjectId(categoriaId.trim())) {
+        throw new ErroCadastroProduct(
+          'Categoria inválida',
+          400,
+          'PRODUCT_CATEGORIA_INVALIDA'
+        );
+      }
+      dados.categoriaId = categoriaId.trim();
+    }
+
+    const camposIdentidade = [
+      ['codigoBarras', codigoBarras],
+      ['codigoBalancaPlu', codigoBalancaPlu],
+    ] as const;
+
+    for (const [campo, valor] of camposIdentidade) {
+      if (valor === undefined) continue;
+
+      if (valor === null) {
+        dados[campo] = null;
+        continue;
+      }
+
+      if (typeof valor !== 'string' || !valor.trim()) {
+        throw new ErroCadastroProduct(
+          `${campo} deve ser uma string válida ou null`,
+          400,
+          'PRODUCT_IDENTIDADE_INVALIDA'
+        );
+      }
+
+      dados[campo] = valor.trim();
+    }
+
+    if (nome !== undefined) {
+      if (typeof nome !== 'string' || !nome.trim()) {
+        throw new ErroCadastroProduct(
+          'Nome deve ser uma string válida',
+          400,
+          'PRODUCT_NOME_INVALIDO'
+        );
+      }
+      dados.nome = nome.trim();
+    }
+
+    if (unidadeControle !== undefined) {
+      if (typeof unidadeControle !== 'string' || !unidadeControle.trim()) {
+        throw new ErroCadastroProduct(
+          'Unidade de controle deve ser uma string válida',
+          400,
+          'PRODUCT_UNIDADE_CONTROLE_INVALIDA'
+        );
+      }
+      dados.unidadeControle = unidadeControle.trim();
+    }
+
+    if (codigosFornecedor !== undefined) {
+      if (!Array.isArray(codigosFornecedor)) {
+        throw new ErroCadastroProduct(
+          'Códigos de fornecedor devem ser uma lista',
+          400,
+          'PRODUCT_CODIGOS_FORNECEDOR_INVALIDOS'
+        );
+      }
+      dados.codigosFornecedor = codigosFornecedor as AtualizarProductInputValidado['codigosFornecedor'];
+    }
+
+    const camposNumero = [
+      ['vidaUtilTipicaDias', vidaUtilTipicaDias],
+      ['antecedenciaPadraoDias', antecedenciaPadraoDias],
+    ] as const;
+
+    for (const [campo, valor] of camposNumero) {
+      if (valor === undefined) continue;
+
+      if (valor === null) {
+        dados[campo] = null;
+        continue;
+      }
+
+      if (
+        typeof valor !== 'number' ||
+        !Number.isInteger(valor) ||
+        valor < 1
+      ) {
+        throw new ErroCadastroProduct(
+          `${campo} deve ser um número inteiro maior que zero ou null`,
+          400,
+          'PRODUCT_REGRA_INVALIDA'
+        );
+      }
+
+      dados[campo] = valor;
+    }
+
+    if (ativo !== undefined) {
+      if (typeof ativo !== 'boolean') {
+        throw new ErroCadastroProduct(
+          'Ativo deve ser um booleano válido',
+          400,
+          'PRODUCT_ATIVO_INVALIDO'
+        );
+      }
+      dados.ativo = ativo;
+    }
+
+    return { sucesso: true, dados };
+  } catch (error) {
+    if (error instanceof ErroCadastroProduct) {
+      return { sucesso: false, erro: error };
+    }
+
+    throw error;
+  }
+}

@@ -1,9 +1,11 @@
 import type { NextFunction, Request, Response } from 'express';
 import { traduzirErroProduct } from '../erros/product.erros.js';
 import { mapearParaProductListItemDTO, mapearParaProductResponseDTO } from '../mappers/product.mapper.js';
-import { validarEntradaCriarProduct, validarEntradaListarProduct } from '../validators/product.validator.js';
+import { validarEntradaAtualizarProduct, validarEntradaCriarProduct, validarEntradaListarProduct } from '../validators/product.validator.js';
 import { criarProduct } from '../services/product/criarProduct.js';
 import { listarProductPorLoja } from '../services/product/listarProductPorLoja.js';
+import { atualizarProduct as atualizarProductService } from '../services/product/atualizarProduct.js';
+import { inativarProduct as inativarProductService } from '../services/product/inativarProduct.js';
 
 export async function salvarProduct(
   req: Request,
@@ -48,4 +50,55 @@ export async function listarProduct(req: Request, res: Response, next: NextFunct
   } catch (error) {
     next(traduzirErroProduct(error));
   }
-}
+};
+
+//------Controllers de edição---------
+export async function atualizarProduct(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const resultadoValidacao = validarEntradaAtualizarProduct(
+      req.params.id,
+      req.body ?? {}
+    );
+
+    if (!resultadoValidacao.sucesso) {
+      throw resultadoValidacao.erro;
+    }
+
+    const produtoAtualizado = await atualizarProductService(
+      resultadoValidacao.dados
+    );
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: 'Produto atualizado com sucesso',
+      dados: mapearParaProductResponseDTO(produtoAtualizado),
+    });
+  } catch (error) {
+    next(traduzirErroProduct(error));
+  }
+};
+
+export async function inativarProduct(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const resultadoValidacao = validarEntradaAtualizarProduct(req.params.id, {
+      storeId: req.body?.storeId,
+    });
+
+    if (!resultadoValidacao.sucesso) {
+      throw resultadoValidacao.erro;
+    }
+
+    const produtoInativado = await inativarProductService(
+      resultadoValidacao.dados.id,
+      resultadoValidacao.dados.storeId
+    );
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: 'Produto inativado com sucesso',
+      dados: mapearParaProductResponseDTO(produtoInativado),
+    });
+  } catch (error) {
+    next(traduzirErroProduct(error));
+  }
+};

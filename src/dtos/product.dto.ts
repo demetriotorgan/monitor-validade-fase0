@@ -76,3 +76,31 @@ export interface ListarProductResponseDTO {
 export type ResultadoValidacaoProduct<T> =
   | { sucesso: true; dados: T }
   | { sucesso: false; erro: ErroCadastroProduct };
+
+  //--------_DTOS de Edição
+  export interface AtualizarProductRequestDTO {
+  storeId?: unknown;
+  categoriaId?: unknown;
+  codigoBarras?: unknown;
+  codigoBalancaPlu?: unknown;
+  nome?: unknown;
+  unidadeControle?: unknown;
+  codigosFornecedor?: unknown;
+  vidaUtilTipicaDias?: unknown;
+  antecedenciaPadraoDias?: unknown;
+  ativo?: unknown;
+}
+
+export interface AtualizarProductInputValidado {
+  id: string;
+  storeId: string;
+  categoriaId?: string;
+  codigoBarras?: string | null;
+  codigoBalancaPlu?: string | null;
+  nome?: string;
+  unidadeControle?: string;
+  codigosFornecedor?: ICodigoFornecedor[];
+  vidaUtilTipicaDias?: number | null;
+  antecedenciaPadraoDias?: number | null;
+  ativo?: boolean;
+}

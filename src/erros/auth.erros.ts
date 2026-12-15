@@ -1,14 +1,10 @@
 import mongoose from 'mongoose';
+import { AppError } from './app-error.js';
 
-export class ErroAuth extends Error {
-  statusCode: number;
-  codigo: string;
-
+export class ErroAuth extends AppError {
   constructor(mensagem: string, statusCode = 400, codigo = 'AUTH_ERRO') {
-    super(mensagem);
+    super(mensagem, statusCode, codigo);
     this.name = 'ErroAuth';
-    this.statusCode = statusCode;
-    this.codigo = codigo;
   }
 }
 

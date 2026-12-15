@@ -32,7 +32,7 @@ async function atualizarProgresso(
   await ImportacaoProductModel.findByIdAndUpdate(importacaoId, dados);
 }
 
-export async function iniciarImportacaoProducts(dados: ImportarProductsInputValidado, usuarioId:string) {
+export async function iniciarImportacaoProducts(dados: ImportarProductsInputValidado, usuarioId: string) {
   const loja = await StoreModel.findById(dados.storeId)
     .select('_id ativo')
     .lean();
@@ -60,10 +60,10 @@ export async function iniciarImportacaoProducts(dados: ImportarProductsInputVali
     percentual: 0,
     linhas: [],
     criadoPor: usuarioId,
-    atualizadoPor:usuarioId
+    atualizadoPor: usuarioId
   });
 
-  void processarImportacaoProducts(importacao._id.toString(), dados,usuarioId);
+  void processarImportacaoProducts(importacao._id.toString(), dados, usuarioId);
 
   return importacao;
 }
@@ -203,16 +203,18 @@ async function processarImportacaoProducts(
                 unidadeControle: linha.unidadeControle,
                 codigosFornecedor: linha.cProdFornecedor
                   ? [
-                      {
-                        cProd: linha.cProdFornecedor,
-                        fornecedor: linha.nomeFornecedor,
-                      },
-                    ]
+                    {
+                      cProd: linha.cProdFornecedor,
+                      fornecedor: linha.nomeFornecedor,
+                    },
+                  ]
                   : [],
                 vidaUtilTipicaDias: linha.vidaUtilTipicaDias,
                 antecedenciaPadraoDias: linha.antecedenciaPadraoDias,
                 ativo: true,
                 origemCadastro: 'importacao_excel',
+                criadoPor: usuarioId,
+                atualizadoPor: usuarioId,
               });
 
               criados += 1;

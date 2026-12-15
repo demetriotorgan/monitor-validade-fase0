@@ -17,7 +17,7 @@ export async function salvarCategory(
       throw resultadoValidacao.erro;
     }
 
-    const novaCategory = await criarCategory(resultadoValidacao.dados);
+    const novaCategory = await criarCategory(resultadoValidacao.dados, req.usuario!.id);
 
     res.status(201).json({
       sucesso: true,

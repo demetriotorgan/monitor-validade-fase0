@@ -21,7 +21,7 @@ export interface IProduct {
   criadoPor?: Types.ObjectId;
   atualizadoPor?: Types.ObjectId;
   criadoEm: Date;
-  atualizadoEm: Date;
+  atualizadoEm: Date;  
 }
 
 export interface ICriarProduct {

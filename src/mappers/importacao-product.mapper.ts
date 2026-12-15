@@ -18,6 +18,8 @@ export function mapearParaImportacaoProductStatusDTO(
     rejeitados: importacao.rejeitados,
     percentual: importacao.percentual,
     criadoEm: importacao.criadoEm.toISOString(),
+    criadoPor: importacao.criadoPor?.toString(),
+    atualizadoPor: importacao.atualizadoPor?.toString(),
     atualizadoEm: importacao.atualizadoEm.toISOString(),
   };
 

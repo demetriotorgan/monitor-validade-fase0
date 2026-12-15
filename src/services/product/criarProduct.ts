@@ -5,20 +5,10 @@ import { StoreModel } from '../../models/Store.js';
 import type { CriarProductInputValidado } from '../../types/product.validator.type.js';
 import { mapearParaCriarProduct } from '../../mappers/product.mapper.js';
 
-export async function criarProduct(dados: CriarProductInputValidado) {
+export async function criarProduct(dados: CriarProductInputValidado,  usuarioId: string) {
   const loja = await StoreModel.findById(dados.storeId)
     .select('_id ativo')
     .lean();
-
-
-  console.log('DEBUG criarProduct', {
-    storeId: dados.storeId,
-    categoriaId: dados.categoriaId,
-    banco: StoreModel.db.name,
-    colecao: StoreModel.collection.name,
-    totalStores: await StoreModel.countDocuments(),
-    stores: await StoreModel.find().select('_id nome slug ativo').lean(),
-  });
 
   if (!loja) {
     throw new ErroCadastroProduct('Loja não encontrada', 404, 'STORE_NAO_ENCONTRADA');
@@ -63,5 +53,9 @@ export async function criarProduct(dados: CriarProductInputValidado) {
   const dadosProduct = mapearParaCriarProduct(dados);
 
 
-  return ProductModel.create(dadosProduct);
+  return ProductModel.create({
+    ...dadosProduct,
+    criadoPor: usuarioId,
+    atualizadoPor: usuarioId,
+  });
 }

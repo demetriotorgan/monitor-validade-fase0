@@ -38,6 +38,8 @@ export function mapearParaCategoryResponseDTO(
     ativo: category.ativo,
     criadoEm: category.criadoEm.toISOString(),
     atualizadoEm: category.atualizadoEm.toISOString(),
+    criadoPor: category.criadoPor?.toString(),
+    atualizadoPor: category.atualizadoPor?.toString(),
   };
 
   if (category.antecedenciaPadraoDias !== undefined) {

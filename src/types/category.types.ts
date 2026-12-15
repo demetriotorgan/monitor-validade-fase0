@@ -9,6 +9,8 @@ export interface ICategory {
   descricao?: string;
   criadoEm: Date;
   atualizadoEm: Date;
+  criadoPor?: Types.ObjectId;
+  atualizadoPor?: Types.ObjectId;
 }
 
 export interface ICriarCategory {

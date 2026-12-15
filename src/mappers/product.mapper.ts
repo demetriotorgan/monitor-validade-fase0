@@ -59,6 +59,8 @@ export function mapearParaProductResponseDTO(
     origemCadastro: product.origemCadastro,
     criadoEm: product.criadoEm.toISOString(),
     atualizadoEm: product.atualizadoEm.toISOString(),
+    criadoPor: product.criadoPor?.toString(),
+    atualizadoPor: product.atualizadoPor?.toString(),
   };
 
   if (product.codigoBarras !== undefined) {

@@ -1,9 +1,10 @@
+import mongoose from 'mongoose';
 import type { AtualizarProductInputValidado } from '../../dtos/product.dto.js';
 import { ErroCadastroProduct } from '../../erros/product.erros.js';
 import { CategoryModel } from '../../models/Category.js';
 import { ProductModel } from '../../models/Product.js';
 
-export async function atualizarProduct(dados: AtualizarProductInputValidado) {
+export async function atualizarProduct(dados: AtualizarProductInputValidado, usuarioId: string) {
   const produto = await ProductModel.findOne({
     _id: dados.id,
     storeId: dados.storeId,
@@ -93,6 +94,7 @@ export async function atualizarProduct(dados: AtualizarProductInputValidado) {
   if (dados.ativo !== undefined) {
     produto.ativo = dados.ativo;
   }
+  produto.atualizadoPor = new mongoose.Types.ObjectId(usuarioId);
 
   await produto.save();
 

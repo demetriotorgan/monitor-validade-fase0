@@ -20,4 +20,6 @@ export interface IImportacaoProduct {
   erro?: string;
   criadoEm: Date;
   atualizadoEm: Date;
+  criadoPor?: mongoose.Types.ObjectId;
+  atualizadoPor?: mongoose.Types.ObjectId;
 }

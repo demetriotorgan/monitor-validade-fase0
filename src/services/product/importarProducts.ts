@@ -16,9 +16,7 @@ function linhaVazia(linha: Record<string, unknown>): boolean {
   );
 }
 
-export async function importarProducts(
-  dados: ImportarProductsInputValidado
-): Promise<ImportarProductsResponseDTO> {
+export async function importarProducts(dados: ImportarProductsInputValidado, usuarioId: string): Promise<ImportarProductsResponseDTO> {
   const loja = await StoreModel.findById(dados.storeId)
     .select('_id ativo')
     .lean();
@@ -154,16 +152,18 @@ export async function importarProducts(
         unidadeControle: linha.unidadeControle,
         codigosFornecedor: linha.cProdFornecedor
           ? [
-              {
-                cProd: linha.cProdFornecedor,
-                fornecedor: linha.nomeFornecedor,
-              },
-            ]
+            {
+              cProd: linha.cProdFornecedor,
+              fornecedor: linha.nomeFornecedor,
+            },
+          ]
           : [],
         vidaUtilTipicaDias: linha.vidaUtilTipicaDias,
         antecedenciaPadraoDias: linha.antecedenciaPadraoDias,
         ativo: true,
         origemCadastro: 'importacao_excel',
+        criadoPor: usuarioId,
+        atualizadoPor: usuarioId,
       });
 
       criados += 1;

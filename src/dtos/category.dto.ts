@@ -28,6 +28,8 @@ export interface CategoryResponseDTO {
   descricao?: string;
   criadoEm: string;
   atualizadoEm: string;
+  criadoPor?: string;
+  atualizadoPor?: string;
 }
 
 //-----Listar Category DTO

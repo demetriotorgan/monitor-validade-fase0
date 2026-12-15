@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import type { ICategory } from '../types/category.types.js';
 
-export interface ICategoryDocument extends ICategory, Document {}
+export interface ICategoryDocument extends ICategory, Document { }
 
 const CategorySchema = new Schema<ICategoryDocument>(
   {
@@ -42,6 +42,14 @@ const CategorySchema = new Schema<ICategoryDocument>(
       type: String,
       trim: true,
       maxlength: [500, 'A descrição da categoria deve ter no máximo 500 caracteres'],
+    },
+    criadoPor: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    atualizadoPor: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
     },
   },
   {

@@ -23,7 +23,7 @@ export async function salvarProduct(req: Request, res: Response, next: NextFunct
 
     const dados = resultadoValidacao.dados;
 
-    const novoProduct = await criarProduct(dados);
+    const novoProduct = await criarProduct(dados, req.usuario!.id);
 
     res.status(201).json({
       sucesso: true,
@@ -66,9 +66,7 @@ export async function atualizarProduct(req: Request, res: Response, next: NextFu
       throw resultadoValidacao.erro;
     }
 
-    const produtoAtualizado = await atualizarProductService(
-      resultadoValidacao.dados
-    );
+    const produtoAtualizado = await atualizarProductService(resultadoValidacao.dados, req.usuario!.id);
 
     res.status(200).json({
       sucesso: true,
@@ -90,10 +88,7 @@ export async function inativarProduct(req: Request, res: Response, next: NextFun
       throw resultadoValidacao.erro;
     }
 
-    const produtoInativado = await inativarProductService(
-      resultadoValidacao.dados.id,
-      resultadoValidacao.dados.storeId
-    );
+    const produtoInativado = await inativarProductService(resultadoValidacao.dados.id, resultadoValidacao.dados.storeId, req.usuario!.id);
 
     res.status(200).json({
       sucesso: true,
@@ -114,7 +109,7 @@ export async function importarProducts(req: Request, res: Response, next: NextFu
       throw resultadoValidacao.erro;
     }
 
-    const relatorio = await importarProductsService(resultadoValidacao.dados);
+    const relatorio = await importarProductsService(resultadoValidacao.dados, req.usuario!.id);
 
     res.status(200).json({
       sucesso: true,
@@ -152,7 +147,7 @@ export async function importarProductsExcel(
       throw resultadoValidacao.erro;
     }
 
-    const importacao = await iniciarImportacaoProducts(resultadoValidacao.dados);
+    const importacao = await iniciarImportacaoProducts(resultadoValidacao.dados,req.usuario!.id);
 
     res.status(202).json({
       sucesso: true,

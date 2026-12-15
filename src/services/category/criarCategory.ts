@@ -5,7 +5,7 @@ import { CategoryModel } from '../../models/Category.js';
 import { StoreModel } from '../../models/Store.js';
 import type { ICriarCategory } from '../../types/category.types.js';
 
-export async function criarCategory(dados: SalvarCategoryInputValidado) {
+export async function criarCategory(dados: SalvarCategoryInputValidado, usuarioId: string) {
   const loja = await StoreModel.findById(dados.storeId)
     .select('_id ativo')
     .lean();
@@ -26,5 +26,9 @@ export async function criarCategory(dados: SalvarCategoryInputValidado) {
     );
   }
 
-  return CategoryModel.create(mapearParaCriarCategory(dados));
+  return CategoryModel.create({
+    ...mapearParaCriarCategory(dados),
+    criadoPor: usuarioId,
+    atualizadoPor: usuarioId,
+  });
 }

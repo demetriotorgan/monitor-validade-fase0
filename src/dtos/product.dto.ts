@@ -31,6 +31,8 @@ export interface ProductResponseDTO {
   origemCadastro: string;
   criadoEm: string;
   atualizadoEm: string;
+  criadoPor?: string;
+  atualizadoPor?: string;
 }
 
 //------DTO Listar Products
@@ -77,8 +79,8 @@ export type ResultadoValidacaoProduct<T> =
   | { sucesso: true; dados: T }
   | { sucesso: false; erro: ErroCadastroProduct };
 
-  //--------_DTOS de Edição
-  export interface AtualizarProductRequestDTO {
+//--------_DTOS de Edição
+export interface AtualizarProductRequestDTO {
   storeId?: unknown;
   categoriaId?: unknown;
   codigoBarras?: unknown;

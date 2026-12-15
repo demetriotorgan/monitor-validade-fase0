@@ -32,9 +32,7 @@ async function atualizarProgresso(
   await ImportacaoProductModel.findByIdAndUpdate(importacaoId, dados);
 }
 
-export async function iniciarImportacaoProducts(
-  dados: ImportarProductsInputValidado
-) {
+export async function iniciarImportacaoProducts(dados: ImportarProductsInputValidado, usuarioId:string) {
   const loja = await StoreModel.findById(dados.storeId)
     .select('_id ativo')
     .lean();
@@ -61,16 +59,19 @@ export async function iniciarImportacaoProducts(
     rejeitados: 0,
     percentual: 0,
     linhas: [],
+    criadoPor: usuarioId,
+    atualizadoPor:usuarioId
   });
 
-  void processarImportacaoProducts(importacao._id.toString(), dados);
+  void processarImportacaoProducts(importacao._id.toString(), dados,usuarioId);
 
   return importacao;
 }
 
 async function processarImportacaoProducts(
   importacaoId: string,
-  dados: ImportarProductsInputValidado
+  dados: ImportarProductsInputValidado,
+  usuarioId: string
 ) {
   const resultados: LinhaImportacaoResultadoDTO[] = [];
   const identidadesAceitasNoLote = new Set<string>();

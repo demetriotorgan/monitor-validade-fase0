@@ -2,8 +2,9 @@ import mongoose, { Schema } from 'mongoose';
 import type { IImportacaoProduct } from '../types/importacao-product.types.js';
 
 export interface IImportacaoProductDocument
+
   extends Omit<IImportacaoProduct, 'criadoEm' | 'atualizadoEm'>,
-    mongoose.Document {
+  mongoose.Document {
   criadoEm: Date;
   atualizadoEm: Date;
 }
@@ -22,6 +23,14 @@ const importacaoProductSchema = new Schema<IImportacaoProductDocument>(
       required: true,
       default: 'pendente',
       index: true,
+    },
+    criadoPor: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    atualizadoPor: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
     },
     totalLinhas: { type: Number, required: true, default: 0 },
     linhaAtual: { type: Number, required: true, default: 0 },

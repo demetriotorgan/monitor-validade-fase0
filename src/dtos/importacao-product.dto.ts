@@ -75,6 +75,8 @@ export interface ImportacaoProductStatusDTO {
   percentual: number;
   erro?: string;
   criadoEm: string;
+  criadoPor?: string;
+  atualizadoPor?: string;
   atualizadoEm: string;
 }
 

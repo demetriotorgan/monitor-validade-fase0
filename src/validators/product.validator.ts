@@ -307,11 +307,13 @@ export function validarEntradaListarProduct(
         dados.ativo = true;
       } else if (ativo === false || ativo === 'false') {
         dados.ativo = false;
+      } else if (ativo === 'todos') {
+        dados.ativo = 'todos';
       } else {
         throw new ErroCadastroProduct(
-          'Ativo deve ser true ou false',
+          'Ativo deve ser true, false ou todos',
           400,
-          'PRODUCT_ATIVO_INVALIDO'
+          'PRODUCT_ATIVO_INVALIDO',
         );
       }
     }

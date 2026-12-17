@@ -53,7 +53,7 @@ export interface ListarProductInputValidado {
   codigoBarras?: string;
   codigoBalancaPlu?: string;
   categoriaId?: string;
-  ativo?: boolean;
+  ativo?: boolean | 'todos';
   pagina: number;
   limite: number;
 }

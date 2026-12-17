@@ -33,8 +33,11 @@ export async function listarProductPorLoja(
 
   const filtro: Record<string, unknown> = {
     storeId: dados.storeId,
-    ativo: dados.ativo ?? true,
   };
+
+  if (dados.ativo !== 'todos') {
+    filtro.ativo = dados.ativo ?? true;
+  }
 
   if (dados.categoriaId) {
     filtro.categoriaId = dados.categoriaId;

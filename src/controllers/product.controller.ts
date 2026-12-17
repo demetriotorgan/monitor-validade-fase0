@@ -43,16 +43,17 @@ export async function listarProduct(req: Request, res: Response, next: NextFunct
       throw resultadoValidacao.erro;
     }
 
-    const produtos = await listarProductPorLoja(resultadoValidacao.dados);
+    const resultado = await listarProductPorLoja(resultadoValidacao.dados);
 
     res.status(200).json({
       sucesso: true,
-      dados: produtos.map(mapearParaProductListItemDTO),
+      dados: resultado.produtos.map(mapearParaProductListItemDTO),
+      paginacao: resultado.paginacao,
     });
   } catch (error) {
     next(traduzirErroProduct(error));
   }
-};
+}
 
 //------Controllers de edição---------
 export async function atualizarProduct(req: Request, res: Response, next: NextFunction): Promise<void> {

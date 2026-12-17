@@ -15,13 +15,14 @@ const router = express.Router();
 
 router.get('/listarProducts',autenticar,validarAcessoLoja, listarProduct);
 router.post('/salvarProduct',autenticar,autorizar('ADMIN', 'SUPERVISOR'), validarAcessoLoja, salvarProduct);
+router.patch('/atualizarProduct/:id', autenticar, autorizar('ADMIN', 'SUPERVISOR'), validarAcessoLoja, atualizarProduct);
 
 router.post('/importarProducts', autenticar, autorizar('ADMIN', 'SUPERVISOR'), validarAcessoLoja, importarProducts);
 router.post('/importarProductsExcel',autenticar, autorizar('ADMIN', 'SUPERVISOR'), upload.single('arquivo'), validarAcessoLoja, importarProductsExcel);
 
 router.get('/importacoes/:id/status',autenticar,validarAcessoImportacao, consultarStatusImportacaoProduct);
 router.get('/importacoes/:id/relatorio',autenticar,validarAcessoImportacao, consultarRelatorioImportacaoProduct);
-router.patch('/atualizarProduct/:id', autenticar, autorizar('ADMIN', 'SUPERVISOR'), validarAcessoLoja, atualizarProduct);
+
 router.patch('/inativarProduct/:id',autenticar,autorizar('ADMIN', 'SUPERVISOR'),validarAcessoLoja, inativarProduct);
 
 export default router;

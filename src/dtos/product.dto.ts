@@ -43,6 +43,8 @@ export interface ListarProductQueryDTO {
   codigoBalancaPlu?: unknown;
   categoriaId?: unknown;
   ativo?: unknown;
+  pagina?: unknown;
+  limite?: unknown;
 }
 
 export interface ListarProductInputValidado {
@@ -52,6 +54,22 @@ export interface ListarProductInputValidado {
   codigoBalancaPlu?: string;
   categoriaId?: string;
   ativo?: boolean;
+  pagina: number;
+  limite: number;
+}
+
+export interface PaginacaoDTO {
+  pagina: number;
+  limite: number;
+  total: number;
+  totalPaginas: number;
+  temAnterior: boolean;
+  temProxima: boolean;
+}
+
+export interface ListarProductResponseDTO {
+  dados: ProductListItemDTO[];
+  paginacao: PaginacaoDTO;
 }
 
 export interface ProductListItemDTO {

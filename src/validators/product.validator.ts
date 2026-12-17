@@ -203,6 +203,8 @@ export function validarEntradaListarProduct(
       codigoBalancaPlu,
       categoriaId,
       ativo,
+      pagina,
+      limite,
     } = query;
 
     if (typeof storeId !== 'string' || !storeId.trim()) {
@@ -223,8 +225,46 @@ export function validarEntradaListarProduct(
       );
     }
 
+    function inteiroDePaginacao(
+      valor: unknown,
+      campo: string,
+      padrao: number,
+      maximo?: number,
+    ): number {
+      if (valor === undefined || valor === null || valor === '') {
+        return padrao;
+      }
+
+      const numero =
+        typeof valor === 'number'
+          ? valor
+          : typeof valor === 'string'
+            ? Number(valor)
+            : NaN;
+
+      if (!Number.isInteger(numero) || numero < 1) {
+        throw new ErroCadastroProduct(
+          `${campo} deve ser um número inteiro maior que zero`,
+          400,
+          'PRODUCT_PAGINACAO_INVALIDA',
+        );
+      }
+
+      if (maximo !== undefined && numero > maximo) {
+        throw new ErroCadastroProduct(
+          `${campo} deve ser no máximo ${maximo}`,
+          400,
+          'PRODUCT_PAGINACAO_INVALIDA',
+        );
+      }
+
+      return numero;
+    }
+
     const dados: ListarProductInputValidado = {
       storeId: storeIdLimpo,
+      pagina: inteiroDePaginacao(pagina, 'Página', 1),
+      limite: inteiroDePaginacao(limite, 'Limite', 20, 100),
     };
 
     const camposTexto = [

@@ -20,5 +20,8 @@ export function mapearParaBatchResponseDTO(
     ativo: batch.ativo,
     criadoEm: batch.criadoEm,
     atualizadoEm: batch.atualizadoEm,
+    origens: batch.origens,
+    criadoPor: batch.criadoPor?.toString(),
+    atualizadoPor: batch.atualizadoPor?.toString(),
   };
 }

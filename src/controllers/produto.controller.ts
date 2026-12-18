@@ -146,11 +146,7 @@ export async function listarProdutoPorId(req: Request, res: Response): Promise<v
 
 // RF-05: Buscar produto por código de barras exato
 // GET /produtos/codigo/:codigoBarras
-export async function buscarProdutoPorCodigoBarras(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
+export async function buscarProdutoPorCodigoBarras(req: Request, res: Response,next: NextFunction): Promise<void> {
   try {
     const codigoParam = req.params.codigoBarras;
     const codigoRaw = Array.isArray(codigoParam) ? codigoParam[0] : codigoParam;
@@ -188,11 +184,7 @@ export async function buscarProdutoPorCodigoBarras(
 
 // RF-07: Listar produtos com paginação - VERSÃO NOVA, não quebra o front atual
 // GET /produtos/paginado?page=1&limit=20&busca=mussarela
-export async function listarProdutosPaginado(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
+export async function listarProdutosPaginado(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     // 1. Paginação - padrão do RF: 20 por página
     const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);

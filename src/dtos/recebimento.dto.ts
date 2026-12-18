@@ -31,6 +31,14 @@ export interface BatchResponseDTO {
   ativo: boolean;
   criadoEm: Date;
   atualizadoEm: Date;
+  origens: {
+  lote: OrigemCampoLote;
+  validade: OrigemCampoLote;
+  quantidade: OrigemCampoLote;
+  custo: OrigemCampoLote;
+};
+criadoPor?: string;
+atualizadoPor?: string;
 }
 
 export interface ReceivingImportCriadaDTO {
@@ -66,3 +74,14 @@ export interface ReceivingImportRelatorioDTO
 }
 
 export type { OrigemCampoLote };
+
+export interface RecebimentoManualDTO {
+  storeId: string;
+  codigoBarras?: string;
+  codigoBalancaPlu?: string;
+  origemLote: 'fornecedor' | 'producao_loja';
+  lote: string;
+  validade: string; // DD/MM/AAAA na entrada
+  quantidade: number;
+  valorUnitario: number; // custo do fornecedor ou preço da etiqueta
+}

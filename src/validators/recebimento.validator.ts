@@ -110,4 +110,74 @@ export function validarLinhaRecebimento(
     custoUnitario,
     valorLote,
   };
-}
+};
+
+export function validarRecebimentoManual(
+  entrada: Record<string, unknown>,
+): {
+  storeId: string;
+  origemLote: 'fornecedor' | 'producao_loja';
+  linha: LinhaRecebimentoDTO;
+} {
+  const storeId = texto(entrada.storeId);
+  const codigoBarras = texto(entrada.codigoBarras) || undefined;
+  const codigoBalancaPlu = texto(entrada.codigoBalancaPlu) || undefined;
+  const origemLote = texto(entrada.origemLote);
+  const lote = texto(entrada.lote);
+  const quantidade = numero(entrada.quantidade);
+  const valorUnitario = numero(entrada.valorUnitario);
+
+  if (!storeId || !lote) {
+    throw new ErroRecebimento(
+      'Loja e lote são obrigatórios.',
+      400,
+      'RECEBIMENTO_MANUAL_CAMPOS_OBRIGATORIOS',
+    );
+  }
+
+  if (!codigoBarras && !codigoBalancaPlu) {
+    throw new ErroRecebimento(
+      'Informe código de barras ou PLU do produto.',
+      400,
+      'RECEBIMENTO_PRODUTO_SEM_IDENTIDADE',
+    );
+  }
+
+  if (origemLote !== 'fornecedor' && origemLote !== 'producao_loja') {
+    throw new ErroRecebimento(
+      'Origem do lote deve ser fornecedor ou producao_loja.',
+      400,
+      'RECEBIMENTO_ORIGEM_LOTE_INVALIDA',
+    );
+  }
+
+  if (!Number.isFinite(quantidade) || quantidade <= 0) {
+    throw new ErroRecebimento(
+      'Quantidade deve ser obrigatória e positiva.',
+      400,
+      'RECEBIMENTO_QUANTIDADE_INVALIDA',
+    );
+  }
+
+  if (!Number.isFinite(valorUnitario) || valorUnitario <= 0) {
+    throw new ErroRecebimento(
+      'Valor unitário é obrigatório e positivo.',
+      400,
+      'RECEBIMENTO_VALOR_UNITARIO_OBRIGATORIO',
+    );
+  }
+
+  return {
+    storeId,
+    origemLote,
+    linha: {
+      codigoBarras,
+      codigoBalancaPlu,
+      lote,
+      validade: normalizarValidade(entrada.validade),
+      quantidade,
+      custoUnitario: valorUnitario,
+      valorLote: Number((quantidade * valorUnitario).toFixed(2)),
+    },
+  };
+};

@@ -4,7 +4,7 @@ import { CategoryModel } from '../../models/Category.js';
 import { ProductModel } from '../../models/Product.js';
 import { ErroRecebimento, traduzirErroRecebimento } from '../../erros/recebimento.erros.js';
 import type { LinhaRecebimentoDTO } from '../../dtos/recebimento.dto.js';
-import type { OrigemLote } from '../../types/batch.types.js';
+import type { OrigemCampoLote, OrigemLote } from '../../types/batch.types.js';
 import { hojeISO } from '../../validade-lifecycle/tempo/tempo.js';
 
 interface CriarBatchInput {
@@ -14,6 +14,7 @@ interface CriarBatchInput {
   origemLote?: OrigemLote;
   receivingImportId?: string;
   linhaOrigem?: number;
+  origemCampo?: OrigemCampoLote;
 }
 
 function diasEntre(inicioISO: string, fimISO: string): number {
@@ -30,6 +31,7 @@ export async function criarBatch({
   origemLote = 'fornecedor',
   receivingImportId,
   linhaOrigem,
+  origemCampo = 'planilha',
 }: CriarBatchInput) {
   const filtroProduto: Record<string, unknown> = { storeId };
   if (linha.codigoBarras) filtroProduto.codigoBarras = linha.codigoBarras;
@@ -100,19 +102,19 @@ export async function criarBatch({
       unidadeControleSnapshot: produto.unidadeControle,
       origemLote,
       origens: {
-        lote: 'planilha',
-        validade: 'planilha',
-        quantidade: 'planilha',
-        custo: 'planilha',
+        lote: origemCampo,
+        validade: origemCampo,
+        quantidade: origemCampo,
+        custo: origemCampo,
       },
       custo: {
         custoUnitarioSnapshot: linha.custoUnitario,
         valorLote: linha.valorLote,
-        origem: 'planilha',
+        origem: origemCampo,
       },
       antecedenciaDiasSnapshot,
       antecedenciaOrigem:
-        produto.antecedenciaPadraoDias != null ? 'produto' : 'categoria',        
+        produto.antecedenciaPadraoDias != null ? 'produto' : 'categoria',
       receivingImportId: receivingImportId
         ? new mongoose.Types.ObjectId(receivingImportId)
         : undefined,

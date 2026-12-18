@@ -11,12 +11,11 @@ import {
   mapearParaReceivingImportRelatorioDTO,
   mapearParaReceivingImportStatusDTO,
 } from '../mappers/receiving-import.mapper.js';
+import { validarRecebimentoManual } from '../validators/recebimento.validator.js';
+import { criarBatch } from '../services/recebimento/criarBatch.js';
+import { mapearParaBatchResponseDTO } from '../mappers/batch.mapper.js';
 
-export async function importarRecebimentoExcel(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function importarRecebimentoExcel(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     if (!req.file) {
       throw new ErroRecebimento(
@@ -50,13 +49,9 @@ export async function importarRecebimentoExcel(
   } catch (error) {
     next(traduzirErroRecebimento(error));
   }
-}
+};
 
-export async function consultarStatusRecebimento(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function consultarStatusRecebimento(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const importacao = await ReceivingImportModel.findById(req.params.id);
     if (!importacao) {
@@ -74,13 +69,9 @@ export async function consultarStatusRecebimento(
   } catch (error) {
     next(traduzirErroRecebimento(error));
   }
-}
+};
 
-export async function consultarRelatorioRecebimento(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function consultarRelatorioRecebimento(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const importacao = await ReceivingImportModel.findById(req.params.id);
     if (!importacao) {
@@ -94,6 +85,30 @@ export async function consultarRelatorioRecebimento(
     res.status(200).json({
       sucesso: true,
       dados: mapearParaReceivingImportRelatorioDTO(importacao),
+    });
+  } catch (error) {
+    next(traduzirErroRecebimento(error));
+  }
+};
+
+export async function registrarRecebimentoManual(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { storeId, origemLote, linha } = validarRecebimentoManual(
+      req.body ?? {},
+    );
+
+    const batch = await criarBatch({
+      storeId,
+      linha,
+      usuarioId: req.usuario!.id,
+      origemLote,
+      origemCampo: 'digitacao',
+    });
+
+    res.status(201).json({
+      sucesso: true,
+      mensagem: 'Lote registrado com sucesso',
+      dados: mapearParaBatchResponseDTO(batch),
     });
   } catch (error) {
     next(traduzirErroRecebimento(error));

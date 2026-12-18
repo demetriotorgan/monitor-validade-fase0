@@ -4,7 +4,7 @@ import { autenticar } from '../middlewares/auth.middleware.js';
 import { autorizar } from '../middlewares/authorize.middleware.js';
 import { validarAcessoLoja } from '../middlewares/validar-acesso-loja.middleware.js';
 import { validarAcessoRecebimento } from '../middlewares/validar-acesso-recebimento.middleware.js';
-import { consultarRelatorioRecebimento, consultarStatusRecebimento, importarRecebimentoExcel } from '../controllers/recebimento.controller.js';
+import { consultarRelatorioRecebimento, consultarStatusRecebimento, importarRecebimentoExcel, registrarRecebimentoManual } from '../controllers/recebimento.controller.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -34,6 +34,14 @@ router.get(
   autenticar,
   validarAcessoRecebimento,
   consultarRelatorioRecebimento,
+);
+
+router.post(
+  '/recebimentoManual',
+  autenticar,
+  autorizar('ADMIN', 'SUPERVISOR'),
+  validarAcessoLoja,
+  registrarRecebimentoManual,
 );
 
 export default router;

@@ -3,6 +3,7 @@ import type { AtualizarProductInputValidado } from '../../dtos/product.dto.js';
 import { ErroCadastroProduct } from '../../erros/product.erros.js';
 import { CategoryModel } from '../../models/Category.js';
 import { ProductModel } from '../../models/Product.js';
+import { BatchModel } from '../../models/Batch.js';
 
 export async function atualizarProduct(dados: AtualizarProductInputValidado, usuarioId: string) {
   const produto = await ProductModel.findOne({
@@ -74,10 +75,23 @@ export async function atualizarProduct(dados: AtualizarProductInputValidado, usu
   }
 
   if (dados.unidadeControle !== undefined) {
-    // Trava futura: quando Batch existir, bloquear mudança silenciosa
-    // de unidadeControle em produto com lotes associados.
-    produto.unidadeControle = dados.unidadeControle;
+  if (dados.unidadeControle !== produto.unidadeControle) {
+    const temLote = await BatchModel.exists({
+      storeId: dados.storeId,
+      productId: produto._id,
+    });
+
+    if (temLote) {
+      throw new ErroCadastroProduct(
+        'Produto com lote registrado não pode mudar a unidade de controle',
+        409,
+        'PRODUCT_UNIDADE_TRAVADA_COM_LOTE'
+      );
+    }
   }
+
+  produto.unidadeControle = dados.unidadeControle;
+}
 
   if (dados.codigosFornecedor !== undefined) {
     produto.codigosFornecedor = dados.codigosFornecedor;

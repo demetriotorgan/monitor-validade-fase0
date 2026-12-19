@@ -13,6 +13,12 @@ const batchSchema = new Schema<IBatchDocument>(
         storeId: { type: Schema.Types.ObjectId, ref: 'Store', required: true, index: true },
         productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
         lote: { type: String, required: true, trim: true },
+        codigoUnico: {
+            type: String,
+            required: true,
+            trim: true,
+            match: /^MV1-[A-Z2-9]{8}$/,
+        },
         validade: {
             type: String,
             required: true,
@@ -64,7 +70,13 @@ batchSchema.index(
     { storeId: 1, productId: 1, lote: 1 },
     { unique: true },
 );
+batchSchema.index(
+    { storeId: 1, codigoUnico: 1 },
+    { unique: true },
+);
+
 batchSchema.index({ storeId: 1, validade: 1 });
+
 
 export const BatchModel =
     mongoose.models.Batch ||

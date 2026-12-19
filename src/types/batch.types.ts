@@ -20,6 +20,7 @@ export interface IBatch {
   storeId: mongoose.Types.ObjectId;
   productId: mongoose.Types.ObjectId;
   lote: string;
+  codigoUnico: string;
   validade: string;
   quantidadeRecebida: number;
   unidadeControleSnapshot: string;

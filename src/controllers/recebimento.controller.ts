@@ -130,8 +130,9 @@ export async function listarLotes(req: Request, res: Response, next: NextFunctio
     const codigoUnico = req.query.codigoUnico
       ? String(req.query.codigoUnico)
       : undefined;
+    const busca = req.query.busca ? String(req.query.busca) : undefined;
 
-    const batches = await listarBatches({ storeId, codigoUnico });
+    const batches = await listarBatches({ storeId, codigoUnico, busca });
 
     res.status(200).json({
       sucesso: true,

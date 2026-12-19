@@ -13,7 +13,8 @@ import {
 } from '../mappers/receiving-import.mapper.js';
 import { validarRecebimentoManual } from '../validators/recebimento.validator.js';
 import { criarBatch } from '../services/recebimento/criarBatch.js';
-import { mapearParaBatchResponseDTO } from '../mappers/batch.mapper.js';
+import { mapearParaBatchListagemDTO, mapearParaBatchResponseDTO } from '../mappers/batch.mapper.js';
+import { listarBatches } from '../services/recebimento/listarBatches.js';
 
 export async function importarRecebimentoExcel(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -113,4 +114,30 @@ export async function registrarRecebimentoManual(req: Request, res: Response, ne
   } catch (error) {
     next(traduzirErroRecebimento(error));
   }
-}
+};
+
+export async function listarLotes(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const storeId = String(req.query.storeId ?? '');
+    if (!storeId) {
+      throw new ErroRecebimento(
+        'Loja é obrigatória.',
+        400,
+        'RECEBIMENTO_LOJA_OBRIGATORIA',
+      );
+    }
+
+    const codigoUnico = req.query.codigoUnico
+      ? String(req.query.codigoUnico)
+      : undefined;
+
+    const batches = await listarBatches({ storeId, codigoUnico });
+
+    res.status(200).json({
+      sucesso: true,
+      dados: batches.map(mapearParaBatchListagemDTO),
+    });
+  } catch (error) {
+    next(traduzirErroRecebimento(error));
+  }
+};

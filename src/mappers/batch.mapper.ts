@@ -1,5 +1,5 @@
 import type { IBatchDocument } from '../models/Batch.js';
-import type { BatchResponseDTO } from '../dtos/recebimento.dto.js';
+import type { BatchListagemDTO, BatchResponseDTO } from '../dtos/recebimento.dto.js';
 
 export function mapearParaBatchResponseDTO(
   batch: IBatchDocument,
@@ -24,5 +24,26 @@ export function mapearParaBatchResponseDTO(
     origens: batch.origens,
     criadoPor: batch.criadoPor?.toString(),
     atualizadoPor: batch.atualizadoPor?.toString(),
+  };
+};
+
+export function mapearParaBatchListagemDTO(
+  batch: IBatchDocument,
+): BatchListagemDTO {
+  const produto = batch.productId as unknown as {
+    _id: { toString(): string };
+    nome: string;
+    codigoBarras?: string;
+    codigoBalancaPlu?: string;
+  };
+
+  return {
+    ...mapearParaBatchResponseDTO({
+      ...batch.toObject(),
+      productId: produto._id,
+    } as IBatchDocument),
+    produtoNome: produto.nome,
+    produtoCodigoBarras: produto.codigoBarras,
+    produtoCodigoBalancaPlu: produto.codigoBalancaPlu,
   };
 }

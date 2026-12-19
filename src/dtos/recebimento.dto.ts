@@ -86,3 +86,9 @@ export interface RecebimentoManualDTO {
   quantidade: number;
   valorUnitario: number; // custo do fornecedor ou preço da etiqueta
 }
+
+export interface BatchListagemDTO extends BatchResponseDTO {
+  produtoNome: string;
+  produtoCodigoBarras?: string;
+  produtoCodigoBalancaPlu?: string;
+}

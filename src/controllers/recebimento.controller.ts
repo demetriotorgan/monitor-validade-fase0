@@ -15,6 +15,8 @@ import { validarRecebimentoManual } from '../validators/recebimento.validator.js
 import { criarBatch } from '../services/recebimento/criarBatch.js';
 import { mapearParaBatchListagemDTO, mapearParaBatchResponseDTO } from '../mappers/batch.mapper.js';
 import { listarBatches } from '../services/recebimento/listarBatches.js';
+import { BatchModel } from '../models/Batch.js';
+import { gerarEtiquetaPdf } from '../services/recebimento/gerarEtiquetaPdf.js';
 
 export async function importarRecebimentoExcel(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -142,3 +144,40 @@ export async function listarLotes(req: Request, res: Response, next: NextFunctio
     next(traduzirErroRecebimento(error));
   }
 };
+
+export async function baixarEtiquetaPdf(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const storeId = String(req.query.storeId ?? '');
+    if (!storeId) {
+      throw new ErroRecebimento('Loja é obrigatória.', 400, 'RECEBIMENTO_LOJA_OBRIGATORIA');
+    }
+
+    const batch = await BatchModel.findOne({
+      _id: req.params.id,
+      storeId,
+      ativo: true,
+    }).populate('productId', 'nome');
+
+    if (!batch) {
+      throw new ErroRecebimento('Lote não encontrado nesta loja.', 404, 'RECEBIMENTO_LOTE_NAO_ENCONTRADO');
+    }
+
+    const produto = batch.productId as unknown as { nome: string };
+    const pdf = await gerarEtiquetaPdf({
+      produtoNome: produto.nome,
+      lote: batch.lote,
+      validade: batch.validade,
+      quantidade: batch.quantidadeRecebida,
+      unidade: batch.unidadeControleSnapshot,
+      codigoUnico: batch.codigoUnico,
+    });
+
+    res.status(200)
+      .setHeader('Content-Type', 'application/pdf')
+      .setHeader('Content-Disposition', `attachment; filename="etiqueta-${batch.codigoUnico}.pdf"`)
+      .send(pdf);
+  } catch (error) {
+    next(traduzirErroRecebimento(error));
+  }
+};
+

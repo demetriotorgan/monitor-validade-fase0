@@ -17,6 +17,7 @@ import { mapearParaBatchListagemDTO, mapearParaBatchResponseDTO } from '../mappe
 import { listarBatches } from '../services/recebimento/listarBatches.js';
 import { BatchModel } from '../models/Batch.js';
 import { gerarEtiquetaPdf } from '../services/recebimento/gerarEtiquetaPdf.js';
+import { excluirBatch } from '../services/recebimento/excluirBatch.js';
 
 export async function importarRecebimentoExcel(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -181,3 +182,23 @@ export async function baixarEtiquetaPdf(req: Request, res: Response, next: NextF
   }
 };
 
+export async function excluirLote(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const storeId = String(req.query.storeId ?? '');
+    if (!storeId) {
+      throw new ErroRecebimento('Loja é obrigatória.', 400, 'RECEBIMENTO_LOJA_OBRIGATORIA');
+    }
+    const batch = await excluirBatch({
+      storeId,
+      batchId: String(req.params.id),
+      usuarioId: req.usuario!.id,
+    });
+    res.status(200).json({
+      sucesso: true,
+      mensagem: 'Lote excluído para correção',
+      dados: mapearParaBatchResponseDTO(batch),
+    });
+  } catch (error) {
+    next(traduzirErroRecebimento(error));
+  }
+};

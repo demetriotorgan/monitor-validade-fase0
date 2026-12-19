@@ -68,11 +68,11 @@ const batchSchema = new Schema<IBatchDocument>(
 
 batchSchema.index(
     { storeId: 1, productId: 1, lote: 1 },
-    { unique: true },
+    { unique: true, partialFilterExpression: { ativo: true } },
 );
 batchSchema.index(
     { storeId: 1, codigoUnico: 1 },
-    { unique: true },
+    { unique: true, partialFilterExpression: { ativo: true } },
 );
 
 batchSchema.index({ storeId: 1, validade: 1 });

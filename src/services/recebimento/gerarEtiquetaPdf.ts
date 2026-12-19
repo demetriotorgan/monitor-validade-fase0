@@ -42,9 +42,8 @@ export async function gerarEtiquetaPdf(etiqueta: EtiquetaInput): Promise<Buffer>
         .text(`Val ${formatarValidade(etiqueta.validade)}`, 2 * MM, 12 * MM, { width: 30 * MM })
         .text(`${etiqueta.quantidade} ${etiqueta.unidade}`, 2 * MM, 16 * MM, { width: 30 * MM });
     doc.image(qrPng, 33 * MM, 4 * MM, { width: 14 * MM, height: 14 * MM });
-    doc.fontSize(7).font('Helvetica-Bold')
-        .text(etiqueta.codigoUnico, 30 * MM, 19 * MM, { width: 19 * MM, align: 'center' });
-
+    doc.fontSize(6).font('Helvetica-Bold')
+        .text(etiqueta.codigoUnico, 29 * MM, 19 * MM, { width: 20 * MM, align: 'center' });
     doc.end();
     return pronto;
 }

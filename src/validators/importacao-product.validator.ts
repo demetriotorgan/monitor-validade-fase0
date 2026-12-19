@@ -135,7 +135,16 @@ export function validarLinhaImportacaoProduct(
     ] as const;
 
     for (const [campo, valor] of camposNumero) {
-      if (valor === undefined || valor === null || valor === '') continue;
+      if (valor === undefined || valor === null || valor === '') {
+        if (campo === 'vidaUtilTipicaDias') {
+          throw new ErroCadastroProduct(
+            'Vida útil típica é obrigatória para produto monitorado',
+            400,
+            'PRODUCT_VIDA_UTIL_OBRIGATORIA'
+          );
+        }
+        continue;
+      }
 
       const numero = typeof valor === 'string' ? Number(valor) : valor;
 

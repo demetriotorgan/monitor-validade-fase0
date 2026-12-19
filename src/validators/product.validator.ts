@@ -164,8 +164,12 @@ export function validarEntradaCriarProduct(
       dadosValidados.codigosFornecedor = codigosFornecedorValidados;
     }
 
-    if (vidaUtilTipica !== undefined) {
-      dadosValidados.vidaUtilTipicaDias = vidaUtilTipica;
+    if (vidaUtilTipica === undefined) {
+      throw new ErroCadastroProduct(
+        'Vida útil típica é obrigatória para produto monitorado',
+        400,
+        'PRODUCT_VIDA_UTIL_OBRIGATORIA'
+      );
     }
 
     if (antecedenciaPadrao !== undefined) {
@@ -330,10 +334,7 @@ export function validarEntradaListarProduct(
 
 
 //---------Validação de edição------
-export function validarEntradaAtualizarProduct(
-  id: unknown,
-  corpo: AtualizarProductRequestDTO
-): ResultadoValidacaoProduct<AtualizarProductInputValidado> {
+export function validarEntradaAtualizarProduct(id: unknown, corpo: AtualizarProductRequestDTO): ResultadoValidacaoProduct<AtualizarProductInputValidado> {
   try {
     if (typeof id !== 'string' || !mongoose.isValidObjectId(id)) {
       throw new ErroCadastroProduct(
@@ -454,6 +455,14 @@ export function validarEntradaAtualizarProduct(
 
     for (const [campo, valor] of camposNumero) {
       if (valor === undefined) continue;
+
+      if (campo === 'vidaUtilTipicaDias' && valor === null) {
+        throw new ErroCadastroProduct(
+          'Vida útil típica é obrigatória para produto monitorado',
+          400,
+          'PRODUCT_VIDA_UTIL_OBRIGATORIA'
+        );
+      }
 
       if (valor === null) {
         dados[campo] = null;

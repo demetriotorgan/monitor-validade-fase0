@@ -20,6 +20,7 @@ export interface BatchResponseDTO {
   storeId: string;
   productId: string;
   lote: string;
+  codigoUnico: string;
   validade: string;
   quantidadeRecebida: number;
   unidadeControleSnapshot: string;

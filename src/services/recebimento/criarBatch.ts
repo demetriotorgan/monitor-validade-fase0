@@ -6,6 +6,7 @@ import { ErroRecebimento, traduzirErroRecebimento } from '../../erros/recebiment
 import type { LinhaRecebimentoDTO } from '../../dtos/recebimento.dto.js';
 import type { OrigemCampoLote, OrigemLote } from '../../types/batch.types.js';
 import { hojeISO } from '../../validade-lifecycle/tempo/tempo.js';
+import { gerarCodigoUnico } from '../../utils/codigo-unico.js';
 
 interface CriarBatchInput {
   storeId: string;
@@ -92,38 +93,51 @@ export async function criarBatch({
     );
   }
 
-  try {
-    return await BatchModel.create({
-      storeId,
-      productId: produto._id,
-      lote: linha.lote,
-      validade: linha.validade,
-      quantidadeRecebida: linha.quantidade,
-      unidadeControleSnapshot: produto.unidadeControle,
-      origemLote,
-      origens: {
-        lote: origemCampo,
-        validade: origemCampo,
-        quantidade: origemCampo,
-        custo: origemCampo,
-      },
-      custo: {
-        custoUnitarioSnapshot: linha.custoUnitario,
-        valorLote: linha.valorLote,
-        origem: origemCampo,
-      },
-      antecedenciaDiasSnapshot,
-      antecedenciaOrigem:
-        produto.antecedenciaPadraoDias != null ? 'produto' : 'categoria',
-      receivingImportId: receivingImportId
-        ? new mongoose.Types.ObjectId(receivingImportId)
-        : undefined,
-      linhaOrigem,
-      ativo: true,
-      criadoPor: new mongoose.Types.ObjectId(usuarioId),
-      atualizadoPor: new mongoose.Types.ObjectId(usuarioId),
-    });
-  } catch (erro) {
-    throw traduzirErroRecebimento(erro);
+  for (let tentativa = 0; tentativa < 5; tentativa++) {
+    try {
+      return await BatchModel.create({
+        storeId,
+        productId: produto._id,
+        lote: linha.lote,
+        codigoUnico: gerarCodigoUnico(),
+        validade: linha.validade,
+        quantidadeRecebida: linha.quantidade,
+        unidadeControleSnapshot: produto.unidadeControle,
+        origemLote,
+        origens: {
+          lote: origemCampo,
+          validade: origemCampo,
+          quantidade: origemCampo,
+          custo: origemCampo,
+        },
+        custo: {
+          custoUnitarioSnapshot: linha.custoUnitario,
+          valorLote: linha.valorLote,
+          origem: origemCampo,
+        },
+        antecedenciaDiasSnapshot,
+        antecedenciaOrigem:
+          produto.antecedenciaPadraoDias != null ? 'produto' : 'categoria',
+        receivingImportId: receivingImportId
+          ? new mongoose.Types.ObjectId(receivingImportId)
+          : undefined,
+        linhaOrigem,
+        ativo: true,
+        criadoPor: new mongoose.Types.ObjectId(usuarioId),
+        atualizadoPor: new mongoose.Types.ObjectId(usuarioId),
+      })
+    } catch (erro) {
+      const duplicado = erro as { code?: number; keyPattern?: Record<string, unknown> };
+      if (duplicado.code === 11000 && duplicado.keyPattern?.codigoUnico) {
+        continue;
+      }
+      throw traduzirErroRecebimento(erro);
+    }
   }
+
+  throw new ErroRecebimento(
+    'Não foi possível gerar código único para o lote.',
+    500,
+    'RECEBIMENTO_CODIGO_UNICO_FALHOU',
+  );
 }

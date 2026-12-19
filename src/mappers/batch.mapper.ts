@@ -9,6 +9,7 @@ export function mapearParaBatchResponseDTO(
     storeId: batch.storeId.toString(),
     productId: batch.productId.toString(),
     lote: batch.lote,
+    codigoUnico: batch.codigoUnico,
     validade: batch.validade,
     quantidadeRecebida: batch.quantidadeRecebida,
     unidadeControleSnapshot: batch.unidadeControleSnapshot,

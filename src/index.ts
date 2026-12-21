@@ -14,6 +14,7 @@ import authRouter from './routers/auth.routes.js';
 import userRouter from './routers/user.routes.js';
 import recebimentoRouter from './routers/recebimento.routes.js';
 import gondolaRouter from './routers/gondola.routes.js';
+import movimentoRoutes from './routers/movimento.routes.js'
 import { errorMiddleware } from './middlewares/error.middleware.js';
 
 
@@ -38,7 +39,17 @@ const startServer = async () => {
         })
     });
 
-    app.use('/api', validadeRoutes, produtoRoutes, workerRoutes, storeRoutes, categoryRoutes, productRoutes, recebimentoRouter,gondolaRouter);
+    app.use('/api', 
+        validadeRoutes, 
+        produtoRoutes, 
+        workerRoutes, 
+        storeRoutes, 
+        categoryRoutes, 
+        productRoutes, 
+        recebimentoRouter,
+        gondolaRouter,
+        movimentoRoutes
+    );
     app.use('/api', authRouter);
     app.use('/api', userRouter);
 

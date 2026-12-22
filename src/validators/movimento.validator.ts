@@ -39,4 +39,22 @@ export function validarEntradaRegistrarSaida(
     if (error instanceof ErroMovimento) return { sucesso: false, erro: error };
     throw error;
   }
+};
+
+export function validarEntradaConsultarDerivados(
+  query: { storeId?: unknown; codigoUnico?: unknown }
+): ResultadoValidacaoMovimento<{ storeId: string; codigoUnico: string }> {
+  try {
+    const { storeId, codigoUnico } = query;
+    if (typeof storeId !== 'string' || typeof codigoUnico !== 'string') {
+      throw new ErroMovimento('Loja e código único são obrigatórios', 400, 'MOVIMENTO_CAMPOS_OBRIGATORIOS');
+    }
+    if (!mongoose.isValidObjectId(storeId.trim())) {
+      throw new ErroMovimento('Loja inválida', 400, 'MOVIMENTO_ID_INVALIDO');
+    }
+    return { sucesso: true, dados: { storeId: storeId.trim(), codigoUnico: codigoUnico.trim().toUpperCase() } };
+  } catch (error) {
+    if (error instanceof ErroMovimento) return { sucesso: false, erro: error };
+    throw error;
+  }
 }

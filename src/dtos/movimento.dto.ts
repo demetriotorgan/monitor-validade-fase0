@@ -31,4 +31,14 @@ export interface MovimentoResponseDTO {
   criadoPor?: string;
   criadoEm: string;
   atualizadoEm: string;
+};
+
+export interface ConsultarDerivadosQueryDTO {
+  storeId?: unknown;
+  codigoUnico?: unknown;
+}
+
+export interface ConsultarDerivadosInputValidado {
+  storeId: string;
+  codigoUnico: string;
 }

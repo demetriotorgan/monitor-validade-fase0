@@ -1,4 +1,5 @@
 import { MovimentoModel } from '../../models/Movimento.js';
+import { PerdaModel } from '../../models/Perda.js';
 
 export interface DerivadosLote {
   quantidadeAtual: number;
@@ -34,7 +35,11 @@ export async function calcularDerivados(
     }
   }
 
-  const perdaAcumulada = 0;
+  const perdas = await PerdaModel.find({ storeId, batchId, rastreada: true }).lean();
+  let perdaAcumulada = 0;
+  for (const perda of perdas) {
+    perdaAcumulada += perda.sinal === 'menos' ? perda.quantidade : -perda.quantidade;
+  }
   const incerteza = esperancaAcumulada - perdaAcumulada;
 
   return {

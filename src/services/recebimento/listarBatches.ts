@@ -18,7 +18,16 @@ export async function listarBatches({ storeId, codigoUnico, busca }: ListarBatch
     filtro.codigoUnico = codigoUnico.trim().toUpperCase();
   } else if (busca?.trim()) {
     const trecho = new RegExp(escaparRegex(busca.trim()), 'i');
-    const produtos = await ProductModel.find({ storeId, nome: trecho }).select('_id');
+
+    const produtos = await ProductModel.find({
+      storeId,
+      $or: [
+        { nome: trecho },
+        { codigoBarras: busca.trim() },
+        { codigoBalancaPlu: busca.trim() },
+      ],
+    }).select('_id');
+
     filtro.$or = [
       { lote: trecho },
       { codigoUnico: trecho },

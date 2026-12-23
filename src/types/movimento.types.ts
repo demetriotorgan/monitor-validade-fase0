@@ -6,10 +6,11 @@ export interface IMovimento {
   storeId: Types.ObjectId;
   batchId: Types.ObjectId;
   codigoUnico: string;
-  gondolaId?: Types.ObjectId;
-  gondolaNomeSnapshot?: string;
+  categoriaId?: Types.ObjectId;
+  categoriaNomeSnapshot?: string;
   tipo: TipoMovimento;
   quantidade: number;
+  quantidadeInicialSnapshot: number;
   sinal: 'mais' | 'menos';
   unidadeSnapshot: string;
   motivo?: string;
@@ -24,10 +25,11 @@ export interface ICriarMovimento {
   storeId: Types.ObjectId | string;
   batchId: Types.ObjectId | string;
   codigoUnico: string;
-  gondolaId?: Types.ObjectId | string;
-  gondolaNomeSnapshot?: string;
+  categoriaId?: Types.ObjectId | string;
+  categoriaNomeSnapshot?: string;
   tipo: TipoMovimento;
   quantidade: number;
+  quantidadeInicialSnapshot: number;
   sinal: 'mais' | 'menos';
   unidadeSnapshot: string;
   motivo?: string;

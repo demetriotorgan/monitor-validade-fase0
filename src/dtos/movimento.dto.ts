@@ -1,15 +1,13 @@
 export interface RegistrarSaidaRequestDTO {
   storeId?: unknown;
-  codigoUnico?: unknown;
-  gondolaId?: unknown;
+  codigoUnico?: unknown;  
   quantidade?: unknown;
   idempotenciaChave?: unknown;
 }
 
 export interface RegistrarSaidaInputValidado {
   storeId: string;
-  codigoUnico: string;
-  gondolaId: string;
+  codigoUnico: string;  
   quantidade: number;
   idempotenciaChave: string;
 }
@@ -19,10 +17,11 @@ export interface MovimentoResponseDTO {
   storeId: string;
   batchId: string;
   codigoUnico: string;
-  gondolaId?: string;
-  gondolaNomeSnapshot?: string;
+  categoriaId?: string;
+  categoriaNomeSnapshot?: string;
   tipo: string;
   quantidade: number;
+  quantidadeInicialSnapshot: number;
   sinal: string;
   unidadeSnapshot: string;
   motivo?: string;

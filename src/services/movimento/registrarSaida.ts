@@ -1,9 +1,11 @@
 import type { RegistrarSaidaInputValidado } from '../../dtos/movimento.dto.js';
 import { ErroMovimento } from '../../erros/movimento.erros.js';
 import { BatchModel } from '../../models/Batch.js';
-import { GondolaModel } from '../../models/Gondola.js';
+import { CategoryModel } from '../../models/Category.js';
 import { MovimentoModel } from '../../models/Movimento.js';
-import { calcularEstoqueCerto } from './calcularEstoqueCerto.js'; 
+import { ProductModel } from '../../models/Product.js';
+import { calcularDerivados } from './calcularDerivados.js';
+
 
 function hojeSaoPaulo(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -25,19 +27,24 @@ export async function registrarSaida(dados: RegistrarSaidaInputValidado, usuario
     throw new ErroMovimento('Lote não encontrado ou excluído para este código único', 404, 'MOVIMENTO_LOTE_NAO_ENCONTRADO');
   }
   if (lote.validade < hojeSaoPaulo()) {
-    throw new ErroMovimento('Lote vencido não pode sair para a gôndola; registre perda', 409, 'MOVIMENTO_LOTE_VENCIDO');
+    throw new ErroMovimento('Lote vencido não pode sair para a área de venda; registre perda', 409, 'MOVIMENTO_LOTE_VENCIDO');
   }
   if (lote.unidadeControleSnapshot !== 'kg' && !Number.isInteger(dados.quantidade)) {
     throw new ErroMovimento('Quantidade deve ser inteira nesta unidade de controle', 400, 'MOVIMENTO_QUANTIDADE_DECIMAL');
   }
 
-  const gondola = await GondolaModel.findOne({ _id: dados.gondolaId, storeId: dados.storeId });
-  if (!gondola) throw new ErroMovimento('Gôndola não encontrada nesta loja', 404, 'MOVIMENTO_GONDOLA_NAO_ENCONTRADA');
-  if (!gondola.ativo) throw new ErroMovimento('Saída só para gôndola ativa', 409, 'MOVIMENTO_GONDOLA_INATIVA');
+  const produto = await ProductModel.findOne({ _id: lote.productId, storeId: dados.storeId });
+  if (!produto) {
+    throw new ErroMovimento('Produto do lote não encontrado nesta loja', 409, 'MOVIMENTO_PRODUTO_NAO_ENCONTRADO');
+  }
+  const categoria = await CategoryModel.findOne({ _id: produto.categoriaId, storeId: dados.storeId });
+  if (!categoria) {
+    throw new ErroMovimento('Categoria do produto não encontrada nesta loja', 409, 'MOVIMENTO_CATEGORIA_NAO_ENCONTRADA');
+  }
 
-  const estoqueCerto = await calcularEstoqueCerto(dados.storeId, lote._id.toString(), lote.quantidadeRecebida);
-  if (dados.quantidade > estoqueCerto) {
-    throw new ErroMovimento(`Quantidade maior que o estoque certo (${estoqueCerto})`, 409, 'MOVIMENTO_ACIMA_ESTOQUE');
+  const derivados = await calcularDerivados(dados.storeId, lote._id.toString(), lote.quantidadeRecebida);
+  if (dados.quantidade > derivados.quantidadeAtual) {
+    throw new ErroMovimento(`Quantidade maior que a quantidade atual (${derivados.quantidadeAtual})`, 409, 'MOVIMENTO_ACIMA_ESTOQUE');
   }
 
   try {
@@ -45,10 +52,11 @@ export async function registrarSaida(dados: RegistrarSaidaInputValidado, usuario
       storeId: dados.storeId,
       batchId: lote._id,
       codigoUnico: lote.codigoUnico,
-      gondolaId: gondola._id,
-      gondolaNomeSnapshot: gondola.nome,
+      categoriaId: categoria._id,
+      categoriaNomeSnapshot: categoria.nome,
       tipo: 'saida',
       quantidade: dados.quantidade,
+      quantidadeInicialSnapshot: lote.quantidadeRecebida,
       sinal: 'menos',
       unidadeSnapshot: lote.unidadeControleSnapshot,
       idempotenciaChave: dados.idempotenciaChave,

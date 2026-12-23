@@ -13,7 +13,8 @@ export async function consultarDerivados(dados: ConsultarDerivadosInputValidado)
   if (!lote) {
     throw new ErroMovimento('Lote não encontrado ou excluído para este código único', 404, 'MOVIMENTO_LOTE_NAO_ENCONTRADO');
   }
-  const produto = await ProductModel.findById(lote.productId).select('nome').lean();
+  const produto = await ProductModel.findById(lote.productId).select('nome categoriaId').lean();
+
   const derivados = await calcularDerivados(dados.storeId, lote._id.toString(), lote.quantidadeRecebida);
   return {
     batchId: lote._id.toString(),
@@ -22,6 +23,7 @@ export async function consultarDerivados(dados: ConsultarDerivadosInputValidado)
     produtoNome: produto?.nome ?? '',
     validade: lote.validade,
     quantidadeRecebida: lote.quantidadeRecebida,
+    categoriaId: produto?.categoriaId?.toString() ?? null,
     unidadeSnapshot: lote.unidadeControleSnapshot,
     ...derivados,
   };

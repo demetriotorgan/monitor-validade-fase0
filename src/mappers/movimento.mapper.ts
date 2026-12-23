@@ -9,6 +9,7 @@ export function mapearParaMovimentoResponseDTO(movimento: IMovimentoDocument): M
     codigoUnico: movimento.codigoUnico,
     tipo: movimento.tipo,
     quantidade: movimento.quantidade,
+    quantidadeInicialSnapshot: movimento.quantidadeInicialSnapshot,
     sinal: movimento.sinal,
     unidadeSnapshot: movimento.unidadeSnapshot,
     idempotenciaChave: movimento.idempotenciaChave,
@@ -16,8 +17,8 @@ export function mapearParaMovimentoResponseDTO(movimento: IMovimentoDocument): M
     criadoEm: movimento.criadoEm!.toISOString(),
     atualizadoEm: movimento.atualizadoEm!.toISOString(),
   };
-  if (movimento.gondolaId) resposta.gondolaId = movimento.gondolaId.toString();
-  if (movimento.gondolaNomeSnapshot) resposta.gondolaNomeSnapshot = movimento.gondolaNomeSnapshot;
+  if (movimento.categoriaId) resposta.categoriaId = movimento.categoriaId.toString();
+  if (movimento.categoriaNomeSnapshot) resposta.categoriaNomeSnapshot = movimento.categoriaNomeSnapshot;
   if (movimento.motivo) resposta.motivo = movimento.motivo;
   if (movimento.movimentoOriginalId) resposta.movimentoOriginalId = movimento.movimentoOriginalId.toString();
   return resposta;

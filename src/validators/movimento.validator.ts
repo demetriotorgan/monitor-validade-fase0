@@ -10,17 +10,16 @@ export function validarEntradaRegistrarSaida(
   corpo: RegistrarSaidaRequestDTO
 ): ResultadoValidacaoMovimento<RegistrarSaidaInputValidado> {
   try {
-    const { storeId, codigoUnico, gondolaId, quantidade, idempotenciaChave } = corpo;
+    const { storeId, codigoUnico, quantidade, idempotenciaChave } = corpo;
     if (
       typeof storeId !== 'string' ||
-      typeof codigoUnico !== 'string' ||
-      typeof gondolaId !== 'string' ||
+      typeof codigoUnico !== 'string' ||      
       typeof idempotenciaChave !== 'string'
     ) {
-      throw new ErroMovimento('Loja, código único, gôndola e chave de idempotência são obrigatórios', 400, 'MOVIMENTO_CAMPOS_OBRIGATORIOS');
+      throw new ErroMovimento('Loja, código único e chave de idempotência são obrigatórios', 400, 'MOVIMENTO_CAMPOS_OBRIGATORIOS');
     }
-    if (!mongoose.isValidObjectId(storeId.trim()) || !mongoose.isValidObjectId(gondolaId.trim())) {
-      throw new ErroMovimento('Loja ou gôndola inválida', 400, 'MOVIMENTO_ID_INVALIDO');
+    if (!mongoose.isValidObjectId(storeId.trim())) {
+      throw new ErroMovimento('Loja inválida', 400, 'MOVIMENTO_ID_INVALIDO');
     }
     if (typeof quantidade !== 'number' || !Number.isFinite(quantidade) || quantidade <= 0) {
       throw new ErroMovimento('Quantidade deve ser maior que zero', 400, 'MOVIMENTO_QUANTIDADE_INVALIDA');
@@ -29,8 +28,7 @@ export function validarEntradaRegistrarSaida(
       sucesso: true,
       dados: {
         storeId: storeId.trim(),
-        codigoUnico: codigoUnico.trim().toUpperCase(),
-        gondolaId: gondolaId.trim(),
+        codigoUnico: codigoUnico.trim().toUpperCase(),        
         quantidade,
         idempotenciaChave: idempotenciaChave.trim(),
       },

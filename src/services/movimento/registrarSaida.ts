@@ -47,6 +47,23 @@ export async function registrarSaida(dados: RegistrarSaidaInputValidado, usuario
     throw new ErroMovimento(`Quantidade maior que a quantidade atual (${derivados.quantidadeAtual})`, 409, 'MOVIMENTO_ACIMA_ESTOQUE');
   }
 
+  if (!dados.confirmarDuplicidade) {
+  const doisMinutosAtras = new Date(Date.now() - 2 * 60 * 1000);
+  const saidaRecente = await MovimentoModel.findOne({
+    storeId: dados.storeId,
+    batchId: lote._id,
+    tipo: 'saida',
+    criadoEm: { $gte: doisMinutosAtras },
+  });
+  if (saidaRecente) {
+    throw new ErroMovimento(
+      'Já houve saída deste lote nos últimos 2 minutos. Confirme para registrar outra.',
+      409,
+      'MOVIMENTO_DUPLICIDADE_CONFIRMAR',
+    );
+  }
+}
+
   try {
     return await MovimentoModel.create({
       storeId: dados.storeId,

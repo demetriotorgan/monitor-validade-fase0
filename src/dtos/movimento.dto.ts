@@ -3,6 +3,7 @@ export interface RegistrarSaidaRequestDTO {
   codigoUnico?: unknown;  
   quantidade?: unknown;
   idempotenciaChave?: unknown;
+  confirmarDuplicidade?: unknown;
 }
 
 export interface RegistrarSaidaInputValidado {
@@ -10,6 +11,7 @@ export interface RegistrarSaidaInputValidado {
   codigoUnico: string;  
   quantidade: number;
   idempotenciaChave: string;
+  confirmarDuplicidade?: boolean;
 }
 
 export interface MovimentoResponseDTO {

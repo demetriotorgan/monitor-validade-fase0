@@ -10,7 +10,7 @@ export function validarEntradaRegistrarSaida(
   corpo: RegistrarSaidaRequestDTO
 ): ResultadoValidacaoMovimento<RegistrarSaidaInputValidado> {
   try {
-    const { storeId, codigoUnico, quantidade, idempotenciaChave } = corpo;
+    const { storeId, codigoUnico, quantidade, idempotenciaChave, confirmarDuplicidade } = corpo;
     if (
       typeof storeId !== 'string' ||
       typeof codigoUnico !== 'string' ||      
@@ -31,6 +31,7 @@ export function validarEntradaRegistrarSaida(
         codigoUnico: codigoUnico.trim().toUpperCase(),        
         quantidade,
         idempotenciaChave: idempotenciaChave.trim(),
+        confirmarDuplicidade: confirmarDuplicidade === true,
       },
     };
   } catch (error) {

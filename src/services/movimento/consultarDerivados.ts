@@ -2,6 +2,7 @@ import type { ConsultarDerivadosInputValidado } from '../../dtos/movimento.dto.j
 import { ErroMovimento } from '../../erros/movimento.erros.js';
 import { BatchModel } from '../../models/Batch.js';
 import { ProductModel } from '../../models/Product.js';
+import { periodoDoLote } from '../periodo/periodo.js';
 import { calcularDerivados } from './calcularDerivados.js';
 
 export async function consultarDerivados(dados: ConsultarDerivadosInputValidado) {
@@ -25,6 +26,7 @@ export async function consultarDerivados(dados: ConsultarDerivadosInputValidado)
     quantidadeRecebida: lote.quantidadeRecebida,
     categoriaId: produto?.categoriaId?.toString() ?? null,
     unidadeSnapshot: lote.unidadeControleSnapshot,
+    ...periodoDoLote(lote.validade, lote.antecedenciaDiasSnapshot),
     ...derivados,
   };
 }

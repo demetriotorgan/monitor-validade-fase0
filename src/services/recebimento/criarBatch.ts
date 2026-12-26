@@ -5,8 +5,8 @@ import { ProductModel } from '../../models/Product.js';
 import { ErroRecebimento, traduzirErroRecebimento } from '../../erros/recebimento.erros.js';
 import type { LinhaRecebimentoDTO } from '../../dtos/recebimento.dto.js';
 import type { OrigemCampoLote, OrigemLote } from '../../types/batch.types.js';
-import { hojeISO } from '../../validade-lifecycle/tempo/tempo.js';
 import { gerarCodigoUnico } from '../../utils/codigo-unico.js';
+import { diasEntre, hojeSaoPaulo } from '../periodo/periodo.js';
 
 interface CriarBatchInput {
   storeId: string;
@@ -17,13 +17,6 @@ interface CriarBatchInput {
   linhaOrigem?: number;
   origemCampo?: OrigemCampoLote;
 }
-
-function diasEntre(inicioISO: string, fimISO: string): number {
-  const inicio = Date.parse(`${inicioISO}T00:00:00Z`);
-  const fim = Date.parse(`${fimISO}T00:00:00Z`);
-  return Math.round((fim - inicio) / 86_400_000);
-}
-
 
 export async function criarBatch({
   storeId,
@@ -57,7 +50,7 @@ export async function criarBatch({
     );
   }
 
-  const hoje = hojeISO();
+  const hoje = hojeSaoPaulo();
   if (linha.validade < hoje) {
     throw new ErroRecebimento(
       'Lote com validade vencida não pode ser recebido.',

@@ -4,10 +4,7 @@ import { BatchModel } from '../../models/Batch.js';
 import { CategoryModel } from '../../models/Category.js';
 import { PerdaModel } from '../../models/Perda.js';
 import { ProductModel } from '../../models/Product.js';
-
-function hojeSaoPaulo(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
-}
+import { hojeSaoPaulo } from '../periodo/periodo.js';
 
 export async function registrarPerda(dados: RegistrarPerdaInputValidado, usuarioId: string) {
   const existente = await PerdaModel.findOne({

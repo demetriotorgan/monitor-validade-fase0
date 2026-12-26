@@ -4,12 +4,9 @@ import { BatchModel } from '../../models/Batch.js';
 import { CategoryModel } from '../../models/Category.js';
 import { MovimentoModel } from '../../models/Movimento.js';
 import { ProductModel } from '../../models/Product.js';
+import { hojeSaoPaulo } from '../periodo/periodo.js';
 import { calcularDerivados } from './calcularDerivados.js';
 
-
-function hojeSaoPaulo(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
-}
 
 export async function registrarSaida(dados: RegistrarSaidaInputValidado, usuarioId: string) {
   const existente = await MovimentoModel.findOne({

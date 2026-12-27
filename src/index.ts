@@ -15,6 +15,7 @@ import userRouter from './routers/user.routes.js';
 import recebimentoRouter from './routers/recebimento.routes.js';
 import movimentoRoutes from './routers/movimento.routes.js'
 import perdasRoutes from './routers/perda.routes.js';
+import contagemRoutes from './routers/contagem.routes.js'
 import { errorMiddleware } from './middlewares/error.middleware.js';
 
 
@@ -48,7 +49,8 @@ const startServer = async () => {
         productRoutes, 
         recebimentoRouter,        
         movimentoRoutes,
-        perdasRoutes
+        perdasRoutes,
+        contagemRoutes
     );
     app.use('/api', authRouter);
     app.use('/api', userRouter);

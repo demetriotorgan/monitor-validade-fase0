@@ -45,6 +45,7 @@ export async function calcularDerivados(
   const ultimaContagem = await ContagemModel.findOne({ storeId, batchId }).sort({ criadoEm: -1 }).lean();
   let esperancaFinal = esperancaAcumulada;
   let perdaFinal = perdaAcumulada;
+  let incertezaFinal = esperancaAcumulada - perdaAcumulada;
   if (ultimaContagem) {
     const saidasDepois = movimentos.filter((m) => m.criadoEm && m.criadoEm > ultimaContagem.criadoEm);
     const perdasDepois = perdas.filter((p) => p.criadoEm && p.criadoEm > ultimaContagem.criadoEm);
@@ -58,8 +59,9 @@ export async function calcularDerivados(
     for (const perda of perdasDepois) {
       perdaFinal += perda.sinal === 'menos' ? perda.quantidade : -perda.quantidade;
     }
+      incertezaFinal = (esperancaFinal - ultimaContagem.quantidadeContada) - perdaFinal;
   }
-  const incerteza = esperancaFinal - perdaFinal;
+  const incerteza = incertezaFinal;
 
   return {
     quantidadeAtual,

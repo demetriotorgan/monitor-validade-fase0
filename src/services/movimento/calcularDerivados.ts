@@ -1,3 +1,4 @@
+import { ContagemModel } from '../../models/Contagem.js';
 import { MovimentoModel } from '../../models/Movimento.js';
 import { PerdaModel } from '../../models/Perda.js';
 
@@ -40,12 +41,30 @@ export async function calcularDerivados(
   for (const perda of perdas) {
     perdaAcumulada += perda.sinal === 'menos' ? perda.quantidade : -perda.quantidade;
   }
-  const incerteza = esperancaAcumulada - perdaAcumulada;
+
+  const ultimaContagem = await ContagemModel.findOne({ storeId, batchId }).sort({ criadoEm: -1 }).lean();
+  let esperancaFinal = esperancaAcumulada;
+  let perdaFinal = perdaAcumulada;
+  if (ultimaContagem) {
+    const saidasDepois = movimentos.filter((m) => m.criadoEm && m.criadoEm > ultimaContagem.criadoEm);
+    const perdasDepois = perdas.filter((p) => p.criadoEm && p.criadoEm > ultimaContagem.criadoEm);
+    esperancaFinal = ultimaContagem.quantidadeContada;
+    for (const movimento of saidasDepois) {
+      if (movimento.tipo === 'saida') esperancaFinal += movimento.quantidade;
+      else if (movimento.tipo === 'retorno') esperancaFinal -= movimento.quantidade;
+      else if (movimento.tipo === 'estorno') esperancaFinal += movimento.sinal === 'mais' ? -movimento.quantidade : movimento.quantidade;
+    }
+    perdaFinal = 0;
+    for (const perda of perdasDepois) {
+      perdaFinal += perda.sinal === 'menos' ? perda.quantidade : -perda.quantidade;
+    }
+  }
+  const incerteza = esperancaFinal - perdaFinal;
 
   return {
     quantidadeAtual,
-    esperancaAcumulada,
-    perdaAcumulada,
+    esperancaAcumulada: esperancaFinal,
+    perdaAcumulada: perdaFinal,
     incerteza,
     incertezaRelativa: quantidadeRecebida > 0 ? incerteza / quantidadeRecebida : 0,
     zeroEmEstoque: quantidadeAtual === 0,

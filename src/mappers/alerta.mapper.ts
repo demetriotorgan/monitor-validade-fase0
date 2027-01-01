@@ -2,6 +2,9 @@ import type { AlertaResponseDTO } from '../dtos/alerta.dto.js';
 import type { RiscoLote } from '../services/alerta/cicloVidaAlerta.js';
 import type { IAlerta } from '../types/alerta.types.js';
 
+import type { AcaoAlertaResponseDTO } from '../dtos/alerta.dto.js';
+import type { IAcaoAlerta } from '../types/alerta.types.js';
+
 export function alertaParaDTO(alerta: IAlerta, riscoAtual: RiscoLote): AlertaResponseDTO {
   return {
     _id: alerta._id.toString(),
@@ -29,5 +32,22 @@ export function alertaParaDTO(alerta: IAlerta, riscoAtual: RiscoLote): AlertaRes
       : undefined,
     criadoEm: alerta.criadoEm,
     atualizadoEm: alerta.atualizadoEm,
+  };
+}
+
+export function acaoAlertaParaDTO(acao: IAcaoAlerta): AcaoAlertaResponseDTO {
+  return {
+    _id: acao._id.toString(),
+    storeId: acao.storeId.toString(),
+    alertaId: acao.alertaId.toString(),
+    tipo: acao.tipo,
+    quantidadeAfetada: acao.quantidadeAfetada,
+    precoAntes: acao.precoAntes,
+    precoDepois: acao.precoDepois,
+    contagemId: acao.contagemId?.toString(),
+    perdaId: acao.perdaId?.toString(),
+    observacao: acao.observacao,
+    criadoPor: acao.criadoPor.toString(),
+    criadoEm: acao.criadoEm,
   };
 }

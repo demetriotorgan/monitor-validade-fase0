@@ -1,5 +1,7 @@
 import type { PeriodoLote } from '../services/periodo/periodo.js';
 import type { DesfechoAlerta, FaseAlerta } from '../types/alerta.types.js';
+import type { TipoAcaoAlerta } from '../types/alerta.types.js';
+
 
 export interface AlertaResponseDTO {
   _id: string;
@@ -25,4 +27,64 @@ export interface AlertaResponseDTO {
   };
   criadoEm: Date;
   atualizadoEm: Date;
+}
+
+export interface RegistrarAcaoAlertaRequestDTO {
+  storeId?: unknown;
+  alertaId?: unknown;
+  tipo?: unknown;
+  quantidadeAfetada?: unknown;
+  precoAntes?: unknown;
+  precoDepois?: unknown;
+  contagemId?: unknown;
+  perdaId?: unknown;
+  observacao?: unknown;
+  idempotenciaChave?: unknown;
+}
+
+export interface RegistrarAcaoAlertaInputValidado {
+  storeId: string;
+  alertaId: string;
+  tipo: TipoAcaoAlerta;
+  quantidadeAfetada?: number;
+  precoAntes?: number;
+  precoDepois?: number;
+  contagemId?: string;
+  perdaId?: string;
+  observacao?: string;
+  idempotenciaChave: string;
+}
+
+export interface EncerrarAlertaRequestDTO {
+  storeId?: unknown;
+  alertaId?: unknown;
+  desfecho?: unknown;
+  observacao?: unknown;
+}
+
+export interface EncerrarAlertaInputValidado {
+  storeId: string;
+  alertaId: string;
+  desfecho: DesfechoAlerta;
+  observacao?: string;
+}
+
+export interface AcaoAlertaResponseDTO {
+  _id: string;
+  storeId: string;
+  alertaId: string;
+  tipo: TipoAcaoAlerta;
+  quantidadeAfetada?: number;
+  precoAntes?: number;
+  precoDepois?: number;
+  contagemId?: string;
+  perdaId?: string;
+  observacao?: string;
+  criadoPor: string;
+  criadoEm: Date;
+}
+
+export interface AlertaDetalheResponseDTO extends AlertaResponseDTO {
+  responsavelId?: string;
+  acoes: AcaoAlertaResponseDTO[];
 }

@@ -4,6 +4,12 @@ import { BatchModel } from '../../models/Batch.js';
 import { calcularDerivados } from '../movimento/calcularDerivados.js';
 import { periodoDoLote } from '../periodo/periodo.js';
 
+import type {
+  EncerrarAlertaInputValidado,
+  RegistrarAcaoAlertaInputValidado,
+} from '../../dtos/alerta.dto.js';
+import { AcaoAlertaModel } from '../../models/AcaoAlerta.js';
+
 export interface RiscoLote {
   quantidadeRisco: number;
   valorRisco: number;
@@ -86,4 +92,76 @@ export async function emitirAlertasDaLoja(storeId: string) {
     if (alerta) emitidos.push(alerta);
   }
   return emitidos;
+}
+
+export async function registrarAcaoAlerta(
+  dados: RegistrarAcaoAlertaInputValidado,
+  criadoPor: string,
+) {
+  const existente = await AcaoAlertaModel.findOne({
+    storeId: dados.storeId,
+    idempotenciaChave: dados.idempotenciaChave,
+  });
+  if (existente) return existente;
+
+  const alerta = await AlertaModel.findOne({ _id: dados.alertaId, storeId: dados.storeId });
+  if (!alerta) {
+    throw new ErroAlerta('Alerta não encontrado nesta loja', 404, 'ALERTA_NAO_ENCONTRADO');
+  }
+  if (alerta.fase === 'encerrado') {
+    throw new ErroAlerta(
+      'Alerta encerrado não recebe ação; risco que volta emite novo alerta ligado ao anterior',
+      409,
+      'ALERTA_ENCERRADO',
+    );
+  }
+
+  const acao = await AcaoAlertaModel.create({
+    storeId: dados.storeId,
+    alertaId: dados.alertaId,
+    tipo: dados.tipo,
+    quantidadeAfetada: dados.quantidadeAfetada,
+    precoAntes: dados.precoAntes,
+    precoDepois: dados.precoDepois,
+    contagemId: dados.contagemId,
+    perdaId: dados.perdaId,
+    observacao: dados.observacao,
+    idempotenciaChave: dados.idempotenciaChave,
+    criadoPor,
+  });
+
+  if (alerta.fase === 'emitido') {
+    alerta.fase = 'em-acao';
+    await alerta.save();
+  }
+
+  return acao;
+}
+
+export async function encerrarAlerta(
+  dados: EncerrarAlertaInputValidado,
+  encerradoPor: string,
+) {
+  const alerta = await AlertaModel.findOne({ _id: dados.alertaId, storeId: dados.storeId });
+  if (!alerta) {
+    throw new ErroAlerta('Alerta não encontrado nesta loja', 404, 'ALERTA_NAO_ENCONTRADO');
+  }
+  if (alerta.fase === 'encerrado') {
+    throw new ErroAlerta('Alerta já está encerrado', 409, 'ALERTA_ENCERRADO');
+  }
+
+  const riscoAtual = await calcularRiscoLote(dados.storeId, alerta.batchId.toString());
+
+  alerta.fase = 'encerrado';
+  alerta.encerramento = {
+    desfecho: dados.desfecho,
+    observacao: dados.observacao,
+    encerradoPor: encerradoPor as never,
+    encerradoEm: new Date(),
+    quantidadeRiscoSnapshot: riscoAtual?.quantidadeRisco ?? 0,
+    valorRiscoSnapshot: riscoAtual?.valorRisco ?? 0,
+  };
+  await alerta.save();
+
+  return alerta;
 }

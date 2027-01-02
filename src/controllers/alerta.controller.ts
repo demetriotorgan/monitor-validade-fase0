@@ -6,6 +6,7 @@ import { encerrarAlerta, registrarAcaoAlerta } from '../services/alerta/cicloVid
 import { validarEntradaEncerrarAlerta, validarEntradaRegistrarAcaoAlerta } from '../validators/alerta.validator.js';
 import { consultarAlerta } from '../services/alerta/consultarAlerta.js';
 import { montarContextoAlerta } from '../services/alerta/contextoAlerta.js';
+import { listarAlertasEncerrados } from '../services/alerta/listarAlertasEncerrados.js';
 
 export async function listarAlertasAbertosController(req: Request, res: Response,next: NextFunction): Promise<void> {
   try {
@@ -71,3 +72,25 @@ export async function consultarAlertaController(req: Request, res: Response, nex
   }
 }
 
+export async function listarAlertasEncerradosController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const storeId = typeof req.query.storeId === 'string' ? req.query.storeId : '';
+    if (!storeId) {
+      throw new ErroAlerta('Loja é obrigatória', 400, 'ALERTA_CAMPOS_OBRIGATORIOS');
+    }
+    const limiteBruto = Number(req.query.limite);
+    const limite = Number.isFinite(limiteBruto) && limiteBruto > 0 ? Math.min(limiteBruto, 50) : 5;
+    const encerrados = await listarAlertasEncerrados(storeId, limite);
+    res.status(200).json({
+      sucesso: true,
+      mensagem: 'Alertas encerrados listados com sucesso',
+      dados: encerrados,
+    });
+  } catch (error) {
+    next(traduzirErroAlerta(error));
+  }
+}

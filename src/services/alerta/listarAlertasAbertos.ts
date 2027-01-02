@@ -1,6 +1,7 @@
 import { alertaParaDTO } from '../../mappers/alerta.mapper.js';
 import { AlertaModel } from '../../models/Alerta.js';
-import { calcularRiscoLote, emitirAlertasDaLoja } from './cicloVidaAlerta.js';
+import { emitirAlertasDaLoja } from './cicloVidaAlerta.js';
+import { montarContextoAlerta } from './contextoAlerta.js';
 
 export async function listarAlertasAbertos(storeId: string) {
   await emitirAlertasDaLoja(storeId);
@@ -12,8 +13,8 @@ export async function listarAlertasAbertos(storeId: string) {
 
   const lista = [];
   for (const alerta of abertos) {
-    const riscoAtual = await calcularRiscoLote(storeId, alerta.batchId.toString());
-    if (riscoAtual) lista.push(alertaParaDTO(alerta, riscoAtual));
+    const contexto = await montarContextoAlerta(storeId, alerta);
+    lista.push(alertaParaDTO(alerta, contexto));
   }
 
   return lista.sort(

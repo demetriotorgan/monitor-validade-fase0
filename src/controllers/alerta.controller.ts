@@ -1,18 +1,11 @@
 import type { NextFunction, Request, Response } from 'express';
 import { ErroAlerta, traduzirErroAlerta } from '../erros/alerta.erros.js';
 import { listarAlertasAbertos } from '../services/alerta/listarAlertasAbertos.js';
-
 import { acaoAlertaParaDTO, alertaParaDTO } from '../mappers/alerta.mapper.js';
-import {
-  calcularRiscoLote,
-  encerrarAlerta,
-  registrarAcaoAlerta,
-} from '../services/alerta/cicloVidaAlerta.js';
-import {
-  validarEntradaEncerrarAlerta,
-  validarEntradaRegistrarAcaoAlerta,
-} from '../validators/alerta.validator.js';
+import { encerrarAlerta, registrarAcaoAlerta } from '../services/alerta/cicloVidaAlerta.js';
+import { validarEntradaEncerrarAlerta, validarEntradaRegistrarAcaoAlerta } from '../validators/alerta.validator.js';
 import { consultarAlerta } from '../services/alerta/consultarAlerta.js';
+import { montarContextoAlerta } from '../services/alerta/contextoAlerta.js';
 
 export async function listarAlertasAbertosController(req: Request, res: Response,next: NextFunction): Promise<void> {
   try {
@@ -49,22 +42,11 @@ export async function encerrarAlertaController(req: Request, res: Response, next
     const resultado = validarEntradaEncerrarAlerta(req.body ?? {});
     if (!resultado.sucesso) throw resultado.erro;
     const alerta = await encerrarAlerta(resultado.dados, req.usuario!.id);
-    const riscoAtual = await calcularRiscoLote(
-      resultado.dados.storeId,
-      alerta.batchId.toString(),
-    );
+    const contexto = await montarContextoAlerta(resultado.dados.storeId, alerta);
     res.status(200).json({
       sucesso: true,
       mensagem: 'Alerta encerrado com sucesso',
-      dados: alertaParaDTO(
-        alerta,
-        riscoAtual ?? {
-          quantidadeRisco: 0,
-          valorRisco: 0,
-          periodo: alerta.periodoNascimento,
-          diasRestantes: alerta.diasRestantesNascimento,
-        },
-      ),
+      dados: alertaParaDTO(alerta, contexto),
     });
   } catch (error) {
     next(traduzirErroAlerta(error));
@@ -88,3 +70,4 @@ export async function consultarAlertaController(req: Request, res: Response, nex
     next(traduzirErroAlerta(error));
   }
 }
+

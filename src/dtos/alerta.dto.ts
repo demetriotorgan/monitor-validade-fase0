@@ -1,12 +1,20 @@
 import type { PeriodoLote } from '../services/periodo/periodo.js';
-import type { DesfechoAlerta, FaseAlerta } from '../types/alerta.types.js';
-import type { TipoAcaoAlerta } from '../types/alerta.types.js';
+import type { DesfechoAlerta, FaseAlerta, TipoAcaoAlerta } from '../types/alerta.types.js';
 
 
 export interface AlertaResponseDTO {
   _id: string;
   storeId: string;
   batchId: string;
+  codigoUnico: string;
+  produtoNome: string;
+  lote: string;
+  validade: string;
+  categoriaNome: string;
+  quantidadeAtual: number;
+  esperancaAcumulada: number;
+  incerteza: number;
+  responsavelId?: string;
   alertaAnteriorId?: string;
   fase: FaseAlerta;
   periodoNascimento: PeriodoLote;
@@ -85,6 +93,5 @@ export interface AcaoAlertaResponseDTO {
 }
 
 export interface AlertaDetalheResponseDTO extends AlertaResponseDTO {
-  responsavelId?: string;
   acoes: AcaoAlertaResponseDTO[];
 }

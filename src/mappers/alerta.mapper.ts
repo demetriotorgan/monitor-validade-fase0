@@ -4,22 +4,32 @@ import type { IAlerta } from '../types/alerta.types.js';
 
 import type { AcaoAlertaResponseDTO } from '../dtos/alerta.dto.js';
 import type { IAcaoAlerta } from '../types/alerta.types.js';
+import { ContextoAlerta } from '../services/alerta/contextoAlerta.js';
 
-export function alertaParaDTO(alerta: IAlerta, riscoAtual: RiscoLote): AlertaResponseDTO {
+export function alertaParaDTO(alerta: IAlerta, contexto: ContextoAlerta): AlertaResponseDTO {
   return {
     _id: alerta._id.toString(),
     storeId: alerta.storeId.toString(),
     batchId: alerta.batchId.toString(),
+    codigoUnico: contexto.codigoUnico,
+    produtoNome: contexto.produtoNome,
+    lote: contexto.lote,
+    validade: contexto.validade,
+    categoriaNome: contexto.categoriaNome,
+    quantidadeAtual: contexto.quantidadeAtual,
+    esperancaAcumulada: contexto.esperancaAcumulada,
+    incerteza: contexto.incerteza,
+    responsavelId: contexto.responsavelId,
     alertaAnteriorId: alerta.alertaAnteriorId?.toString(),
     fase: alerta.fase,
     periodoNascimento: alerta.periodoNascimento,
     diasRestantesNascimento: alerta.diasRestantesNascimento,
     quantidadeRiscoNascimento: alerta.quantidadeRiscoNascimento,
     valorRiscoNascimento: alerta.valorRiscoNascimento,
-    quantidadeRiscoAtual: riscoAtual.quantidadeRisco,
-    valorRiscoAtual: riscoAtual.valorRisco,
-    periodoAtual: riscoAtual.periodo,
-    diasRestantesAtual: riscoAtual.diasRestantes,
+    quantidadeRiscoAtual: contexto.riscoAtual.quantidadeRisco,
+    valorRiscoAtual: contexto.riscoAtual.valorRisco,
+    periodoAtual: contexto.riscoAtual.periodo,
+    diasRestantesAtual: contexto.riscoAtual.diasRestantes,
     encerramento: alerta.encerramento
       ? {
           desfecho: alerta.encerramento.desfecho,
